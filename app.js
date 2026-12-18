@@ -433,6 +433,7 @@
     for (const [name, selector] of Object.entries(pages)) $(selector).hidden = name !== view;
     const titles = { live: 'LIVE NOW', users: 'USERS & DEVICES', library: 'LIBRARY COUNTS', insights: 'PLAYBACK INSIGHTS', architecture: 'SYSTEM MAP', seek: 'SEEK PANEL' };
     $('#view-title').textContent = titles[view] || 'LIVE NOW';
+    try { window.scrollTo(0, 0); } catch (_) {}
     if (view === 'seek') ensureSeekPanel();
   }
   function showUserLogin() {

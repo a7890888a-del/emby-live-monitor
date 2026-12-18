@@ -415,7 +415,7 @@
       window.__SEEK_ROOT__ = shadow; window.__SEEK_HOST__ = host; window.__SEEK_EMBED__ = true;
       if (!document.getElementById('seek-embedded-script')) {
         const script = document.createElement('script');
-        script.id = 'seek-embedded-script'; script.src = '/seek/app.js?v=20261218-pwa3';
+        script.id = 'seek-embedded-script'; script.src = '/seek/app.js?v=20261218-pwa4';
         script.onerror = () => { host.innerHTML = '<p class="seek-load-error">求片站脚本加载失败，请稍后重试或 <a href="/seek/" target="_blank" rel="noopener">新窗口打开</a>。</p>'; seekEmbedLoading = false; };
         document.body.appendChild(script);
       }
@@ -433,6 +433,7 @@
     for (const [name, selector] of Object.entries(pages)) $(selector).hidden = name !== view;
     const titles = { live: 'LIVE NOW', users: 'USERS & DEVICES', library: 'LIBRARY COUNTS', insights: 'PLAYBACK INSIGHTS', architecture: 'SYSTEM MAP', seek: 'SEEK PANEL' };
     $('#view-title').textContent = titles[view] || 'LIVE NOW';
+    try { window.scrollTo(0, 0); } catch (_) {}
     if (view === 'seek') ensureSeekPanel();
   }
   function showUserLogin() {
