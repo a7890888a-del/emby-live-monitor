@@ -224,7 +224,7 @@ def _emby_request(base, api_key, path, timeout=6, max_bytes=8_000_000):
 def _public_sessions(sessions):
     """Explicit allowlist: never expose raw Emby sessions to the user-facing service."""
     safe = []
-    item_fields = ("Id", "Name", "Type", "SeriesName", "SeasonName", "ParentIndexNumber", "IndexNumber", "RunTimeTicks", "ProductionYear", "OfficialRating")
+    item_fields = ("Id", "Name", "Type", "SeriesName", "SeasonName", "ParentIndexNumber", "IndexNumber", "RunTimeTicks", "ProductionYear", "OfficialRating", "Overview")
     for session in sessions:
         if not isinstance(session, dict):
             continue

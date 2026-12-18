@@ -1160,41 +1160,50 @@ def _tg_playing_text():
     blocks = [f"🎬 <b>当前正在播放</b> · {len(active)} 个会话"]
     if stale:
         blocks.insert(0, "⚠️ 监控快照正在重试同步，以下为最近一次数据")
-    for i, s in enumerate(active, 1):
+    now_text = time.strftime("%Y-%m-%d %H:%M:%S")
+    for s in active:
         item = s.get("NowPlayingItem") or {}
         play = s.get("PlayState") or {}
         user = s.get("UserName") or "未知用户"
         device = s.get("DeviceName") or "未知设备"
         client = s.get("Client") or ""
-        device_line = f"{device} · {client}" if client else device
-        lines = [f"<b>{i}. {esc(user)}</b>", f"📺 {esc(device_line)}"]
+        device_line = f"{device}（{client}）" if client else device
+        season = item.get("ParentIndexNumber")
+        episode = item.get("IndexNumber")
+        ep = f"S{season:02d}E{episode:02d}" if isinstance(season, int) and isinstance(episode, int) else ""
         if item.get("Type") == "Episode" and item.get("SeriesName"):
-            season = item.get("ParentIndexNumber")
-            episode = item.get("IndexNumber")
-            ep = f"S{season:02d}E{episode:02d}" if isinstance(season, int) and isinstance(episode, int) else ""
-            title_line = f"🎞 <b>{esc(item['SeriesName'])}</b>" + (f" · {ep}" if ep else "")
-            if item.get("Name"):
-                title_line += f"\n   {esc(item['Name'])}"
+            title_text = f"{item['SeriesName']} {ep}".strip()
         else:
-            title_line = f"🎞 {esc(item.get('Name') or '未知影片')}"
-        lines.append(title_line)
+            title_text = item.get("Name") or "未知影片"
+        state = "⏸️ 已暂停" if play.get("IsPaused") else "▶️ 播放中"
+        lines = [f"{state} · <b>{esc(title_text)}</b>",
+                 f"👤 用户：{esc(user)}",
+                 f"📺 设备：{esc(device_line)}"]
         pos = _fmt_ticks(play.get("PositionTicks"))
         total = _fmt_ticks(item.get("RunTimeTicks"))
-        if total:
-            pct = 0
+        if total and item.get("RunTimeTicks"):
             try:
-                pct = min(100, max(0, round(float(play.get("PositionTicks") or 0) / float(item["RunTimeTicks"]) * 100)))
+                pct = min(100.0, max(0.0, float(play.get("PositionTicks") or 0) / float(item["RunTimeTicks"]) * 100))
             except (TypeError, ValueError, ZeroDivisionError):
-                pass
-            filled = round(pct / 100 * 12)
-            bar = "█" * filled + "░" * (12 - filled)
-            lines.append(f"<code>{bar}</code> {pct}% · {pos or '0:00'} / {total}")
-        elif pos:
-            lines.append(f"⏱ {pos} · 时长未知")
-        state = "⏸️ 已暂停" if play.get("IsPaused") else "▶️ 播放中"
+                pct = 0.0
+            lines.append(f"🕐 进度：{pct:.1f}%（{pos or '0:00'} / {total}）")
+        elif pos and pos != "0:00":
+            lines.append(f"🕐 进度：{pos}")
+        else:
+            lines.append("🕐 进度：—")
+        lines.append("🖥 服务器：Emby")
         if s.get("TranscodingInfo"):
-            state += " · ⚡ 转码"
-        lines.append(state)
+            lines.append("⚡ 转码中")
+        lines.extend(["", f"🕐 {now_text}"])
+        overview = str(item.get("Overview") or "").strip()
+        episode_name = str(item.get("Name") or "").strip() if item.get("Type") == "Episode" else ""
+        detail = ""
+        if episode_name and episode_name != item.get("SeriesName"):
+            detail = f"📖 {episode_name}" + (f" · {overview}" if overview else "")
+        elif overview:
+            detail = f"📖 {overview}"
+        if detail:
+            lines.extend(["", f"<blockquote>{esc(detail[:600])}</blockquote>"])
         blocks.append("\n".join(lines))
     return "\n\n".join(blocks)
 
