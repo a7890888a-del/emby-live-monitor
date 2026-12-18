@@ -1,5 +1,5 @@
 /* Emby Live Monitor PWA service worker: offline shell only, never caches APIs or admin/seek pages. */
-const VERSION = '20261218-pwa4';
+const VERSION = '20261218-pwa5';
 const CACHE = 'emby-live-shell-' + VERSION;
 const SHELL = [
   '/',
@@ -69,20 +69,16 @@ self.addEventListener('fetch', event => {
 
   if (!SHELL_PATHS.has(path)) return;
 
+  // Network-first for the app shell so a new deploy shows immediately; cache is offline fallback.
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const cached = await cache.match(path);
-    if (cached) {
-      fetch(request).then(response => {
-        if (response && response.ok) cache.put(path, response.clone()).catch(() => {});
-      }).catch(() => {});
-      return cached;
-    }
     try {
       const response = await fetch(request);
       if (response && response.ok) cache.put(path, response.clone()).catch(() => {});
       return response;
     } catch (error) {
+      const cached = await cache.match(path);
+      if (cached) return cached;
       return Response.error();
     }
   })());

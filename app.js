@@ -415,7 +415,7 @@
       window.__SEEK_ROOT__ = shadow; window.__SEEK_HOST__ = host; window.__SEEK_EMBED__ = true;
       if (!document.getElementById('seek-embedded-script')) {
         const script = document.createElement('script');
-        script.id = 'seek-embedded-script'; script.src = '/seek/app.js?v=20261218-pwa3';
+        script.id = 'seek-embedded-script'; script.src = '/seek/app.js?v=20261218-pwa5';
         script.onerror = () => { host.innerHTML = '<p class="seek-load-error">求片站脚本加载失败，请稍后重试或 <a href="/seek/" target="_blank" rel="noopener">新窗口打开</a>。</p>'; seekEmbedLoading = false; };
         document.body.appendChild(script);
       }
@@ -520,7 +520,14 @@
     const installBtn = $('#install-app');
     if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && (window.location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(window.location.hostname))) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+        const hadController = !!navigator.serviceWorker.controller;
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!hadController || refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(reg => { reg.update().catch(() => {}); }).catch(() => {});
       });
     }
     window.addEventListener('beforeinstallprompt', e => {

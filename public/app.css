@@ -66,7 +66,7 @@ button { color: inherit; cursor: pointer; }
 kbd { color: var(--dim); border: 1px solid var(--line); border-radius: 3px; padding: 1px 4px; font: 9px var(--mono); }
 .avatar { width: 30px; height: 30px; border: 1px solid rgba(168,149,255,.7); background: rgba(168,149,255,.12); color: var(--violet); border-radius: 9px; font: 11px var(--mono); }
 .mobile-menu { display: none; border: 0; background: transparent; color: var(--muted); font-size: 20px; }
-.content-wrap { padding: 42px clamp(20px, 4vw, 58px) 54px; max-width: 1640px; margin: 0 auto; }
+.content-wrap { padding: 42px clamp(20px, 4vw, 58px) calc(54px + env(safe-area-inset-bottom, 0px)); max-width: 1640px; margin: 0 auto; }
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; margin-bottom: 31px; }
 .eyebrow { display: flex; gap: 9px; align-items: center; color: var(--cyan); margin-bottom: 13px; }
 .live-pip { width: 6px; height: 6px; background: var(--red); border-radius: 50%; box-shadow: 0 0 10px var(--red); }
@@ -253,9 +253,9 @@ a.avatar { display:grid; place-items:center; text-decoration:none; }
 .brand strong#brand-name { overflow-wrap:anywhere; }
 
 /* User Emby login */
-.login-wall { min-height:100vh; display:grid; place-items:center; padding:28px 18px; background:radial-gradient(circle at 78% -10%, rgba(var(--accent-rgb),.12), transparent 38%), var(--bg); }
+.login-wall { min-height:100vh; min-height:100dvh; display:flex; align-items:flex-start; justify-content:center; padding:calc(28px + env(safe-area-inset-top,0px)) 18px calc(28px + env(safe-area-inset-bottom,0px)); background:radial-gradient(circle at 78% -10%, rgba(var(--accent-rgb),.12), transparent 38%), var(--bg); }
 .login-wall[hidden] { display:none; }
-.login-card { width:min(100%,410px); border:1px solid var(--line-strong); border-radius:20px; background:var(--surface); padding:28px; box-shadow:0 24px 70px rgba(0,0,0,.35); }
+.login-card { width:min(100%,410px); margin:auto 0; border:1px solid var(--line-strong); border-radius:20px; background:var(--surface); padding:28px; box-shadow:0 24px 70px rgba(0,0,0,.35); }
 .login-brand { display:flex; align-items:center; gap:12px; margin-bottom:22px; }
 .login-mark { width:42px; height:42px; flex:none; border:1px solid rgba(var(--accent-rgb),.7); border-radius:11px; display:grid; place-items:center; color:var(--cyan); font:700 22px var(--mono); background:rgba(var(--accent-rgb),.08); overflow:hidden; }
 .login-mark img { width:100%; height:100%; object-fit:contain; display:block; }
