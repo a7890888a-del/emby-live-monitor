@@ -94,3 +94,18 @@
 .brand-logo-ctl small{display:block;margin-top:7px;color:#74829d;font:10px monospace;line-height:1.5}
 .brand-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .brand-section .error,.brand-section .success{margin:0}
+
+/* Console header profile chip */
+.console-head { flex-wrap: wrap; }
+.admin-profile { display: inline-flex; align-items: center; gap: 9px; padding: 4px 6px 4px 4px; border: 1px solid #ffffff20; border-radius: 11px; background: #ffffff05; flex: none; }
+.admin-avatar { width: 30px; height: 30px; flex: 0 0 30px; display: grid; place-items: center; border-radius: 8px; background: linear-gradient(135deg, #67e6ec24, #a895ff26); color: #8decf0; font: 700 12px monospace; }
+.admin-id { display: grid; gap: 3px; min-width: 0; }
+.admin-id strong { color: #f3f6fb; font-size: 12px; font-weight: 600; line-height: 1; }
+.admin-id small { color: #74829d; font: 8px monospace; letter-spacing: .08em; line-height: 1; }
+.admin-profile .ghost { min-height: 30px; padding: 0 10px; font-size: 10px; }
+@media (max-width: 560px) {
+  .console-head { gap: 10px; }
+  .admin-profile { margin-left: auto; }
+  .admin-profile .ghost { padding: 0 8px; }
+  .admin-id small { display: none; }
+}

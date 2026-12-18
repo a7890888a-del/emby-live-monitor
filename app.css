@@ -268,12 +268,12 @@ a.avatar { display:grid; place-items:center; text-decoration:none; }
 .login-card input:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(var(--accent-rgb),.1); }
 .login-submit { width:100%; margin-top:20px; justify-content:center; min-height:44px; display:inline-flex; align-items:center; gap:10px; }
 .login-foot { margin-top:16px; color:var(--dim); font:9.5px var(--mono); line-height:1.6; text-align:center; }
-.user-chip { display:flex; align-items:center; gap:8px; padding:5px 7px 5px 5px; border:1px solid var(--line); border-radius:10px; background:rgba(255,255,255,.025); }
+.user-chip { display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:4px 6px 4px 4px; border:1px solid var(--line); border-radius:10px; background:rgba(255,255,255,.025); flex:none; }
 .user-chip[hidden] { display:none; }
-.user-avatar { width:24px; height:24px; border-radius:7px; display:grid; place-items:center; background:rgba(var(--accent-rgb),.14); color:var(--cyan); font:700 10px var(--mono); }
-.user-name { font-size:11px; color:var(--text); max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.user-logout { border:0; background:none; color:var(--dim); font-size:10px; padding:4px 5px; }
-.user-logout:hover { color:var(--red); }
-@media (max-width:580px) { .user-name { max-width:70px; } .login-card { padding:22px; } }
+.user-chip .user-avatar { width:26px; height:26px; flex:0 0 26px; margin:0; border-radius:8px; display:grid; place-items:center; background:rgba(var(--accent-rgb),.14); color:var(--cyan); font:700 10px var(--mono); line-height:1; }
+.user-chip .user-name { font-size:11px; line-height:1.1; color:var(--text); max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.user-chip .user-logout { border:0; background:none; color:var(--dim); font-size:10px; line-height:1; padding:4px 2px; white-space:nowrap; }
+.user-chip .user-logout:hover { color:var(--red); }
+@media (max-width:580px) { .topbar { gap:8px; padding:0 14px; } .topbar .crumb { flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; } .top-actions { gap:8px; flex:none; } .user-chip { gap:6px; padding:3px 5px 3px 3px; } .user-chip .user-name { max-width:58px; } .user-chip .user-logout { padding:4px 2px; font-size:9px; } .login-card { padding:22px; } }
 
 .install-chip[hidden] { display:none !important; }
