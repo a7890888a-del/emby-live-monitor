@@ -34,6 +34,7 @@ MODULE_IDS = ("live", "users", "library", "insights", "architecture", "seek")
 
 mimetypes.add_type("image/webp", ".webp")
 mimetypes.add_type("image/svg+xml", ".svg")
+mimetypes.add_type("application/manifest+json", ".webmanifest")
 _lock = threading.Lock()
 _empty_snapshot = {"configured": False, "stale": False, "asOf": None, "server": "", "sessions": [], "modules": list(MODULE_IDS), "brand": {"name": "EMBY LIVE", "subtitle": "CONTROL ROOM", "has_logo": False, "logo_version": 0}, "library": {"available": False, "stale": False, "movies": 0, "series": 0, "episodes": 0, "total": 0, "asOf": None}}
 _snapshot = dict(_empty_snapshot)
@@ -435,6 +436,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self._proxy_admin():
             return
+        if path == "/manifest.webmanifest":
+            self._manifest()
+            return
         if path == "/api/live/auth/me":
             self._user_me()
             return
@@ -461,6 +465,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self._proxy_admin():
             return
+        if path == "/manifest.webmanifest":
+            self._manifest()
+            return
         if path == "/api/live/sessions":
             if not self._user_session():
                 self._json(401, {"error": "login_required"})
@@ -471,6 +478,35 @@ class Handler(BaseHTTPRequestHandler):
             self._brand_logo()
             return
         self._static(path)
+
+    def _manifest(self):
+        brand = _get_snapshot().get("brand") or {}
+        name = str(brand.get("name") or "Emby Live").strip()[:60] or "Emby Live"
+        subtitle = str(brand.get("subtitle") or "").strip()[:80]
+        full_name = f"{name} · {subtitle}" if subtitle else name
+        manifest = {
+            "id": "/",
+            "name": full_name,
+            "short_name": name[:16],
+            "description": "Emby 实时在线观看监控台",
+            "start_url": "/",
+            "scope": "/",
+            "display": "standalone",
+            "orientation": "any",
+            "background_color": "#080b12",
+            "theme_color": "#080b12",
+            "lang": "zh-CN",
+            "icons": [
+                {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+                {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+                {"src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+            ]
+        }
+        body = json.dumps(manifest, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        self._headers(200, "application/manifest+json; charset=utf-8", length=len(body), cache="no-store")
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
 
     def _brand_logo(self):
         try:
@@ -517,7 +553,7 @@ class Handler(BaseHTTPRequestHandler):
             self._json(404, {"error": "not_found"})
             return
         target = (PUBLIC / rel).resolve()
-        allowed_ext = {".html", ".css", ".js", ".webp", ".svg", ".png", ".jpg", ".jpeg", ".ico", ".woff", ".woff2"}
+        allowed_ext = {".html", ".css", ".js", ".webp", ".svg", ".png", ".jpg", ".jpeg", ".ico", ".woff", ".woff2", ".webmanifest"}
         if PUBLIC not in target.parents or target.suffix.lower() not in allowed_ext or not target.is_file():
             self._json(404, {"error": "not_found"})
             return

@@ -275,3 +275,5 @@ a.avatar { display:grid; place-items:center; text-decoration:none; }
 .user-logout { border:0; background:none; color:var(--dim); font-size:10px; padding:4px 5px; }
 .user-logout:hover { color:var(--red); }
 @media (max-width:580px) { .user-name { max-width:70px; } .login-card { padding:22px; } }
+
+.install-chip[hidden] { display:none !important; }

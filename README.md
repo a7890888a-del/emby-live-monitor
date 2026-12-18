@@ -90,3 +90,9 @@ python3 tests/backend_smoke.py
 - `/seek/api/requests` 已按当前身份（主站 Emby 用户 > 管理员 > 访客）过滤，普通用户不能通过 `?user=` 查看他人求片；管理员仍可检索全部。
 - `/seek/api/emby/status` 不再暴露内部 Emby 地址；`/seek/api/img` 拒绝含 `..` 的路径。
 - 公网 8790 不提供 `/internal/*`（404），静态路径穿越和 `state/config.json` 访问均 404；管理员入口旧 `/admin` 404，自定义路径仅提供登录页。
+
+## PWA
+
+- 用户页提供 `/manifest.webmanifest`（动态读取管理后台品牌名称）、`/sw.js`、`/icons/icon-192.png|icon-512.png|icon-maskable-512.png|apple-touch-icon.png`。
+- 浏览器通过 HTTPS 访问时会注册 Service Worker，缓存登录页、CSS/JS、皮肤和求片站静态外壳，支持离线打开外壳与添加到主屏幕；管理后台、`/seek/`、`/api/*` 与内部接口不经过缓存。
+- Chrome/Android 支持时顶部会显示「安装应用」按钮；iOS Safari 可通过分享菜单「添加到主屏幕」安装。

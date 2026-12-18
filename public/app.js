@@ -415,7 +415,7 @@
       window.__SEEK_ROOT__ = shadow; window.__SEEK_HOST__ = host; window.__SEEK_EMBED__ = true;
       if (!document.getElementById('seek-embedded-script')) {
         const script = document.createElement('script');
-        script.id = 'seek-embedded-script'; script.src = '/seek/app.js?v=20261218-newest1';
+        script.id = 'seek-embedded-script'; script.src = '/seek/app.js?v=20261218-pwa1';
         script.onerror = () => { host.innerHTML = '<p class="seek-load-error">求片站脚本加载失败，请稍后重试或 <a href="/seek/" target="_blank" rel="noopener">新窗口打开</a>。</p>'; seekEmbedLoading = false; };
         document.body.appendChild(script);
       }
@@ -512,10 +512,33 @@
       if (e.key.toLowerCase() === 'r' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) poll();
     });
   }
+  let installPrompt = null;
+  function setupPWA() {
+    const installBtn = $('#install-app');
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && (window.location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(window.location.hostname))) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+      });
+    }
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      installPrompt = e;
+      if (installBtn) installBtn.hidden = false;
+    });
+    if (installBtn) installBtn.addEventListener('click', async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      try { await installPrompt.userChoice; } catch (_) {}
+      installPrompt = null;
+      installBtn.hidden = true;
+    });
+    window.addEventListener('appinstalled', () => { installPrompt = null; if (installBtn) installBtn.hidden = true; });
+  }
   function init() {
     applySkin(state.config.skin || 'mecha');
     setSidebarOpen(false);
     bind(); applyModules(state.modules); renderAll();
+    setupPWA();
     bootUserAuth();
   }
   init();
