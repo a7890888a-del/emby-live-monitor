@@ -1094,11 +1094,13 @@ _TG_OFFSET = 0
 _TG_ALLOWED = set(TG_CHAT_IDS)
 _TG_LABEL = {"pending":"待处理", "requested":"已下发", "done":"已入库", "failed":"失败", "rejected":"已拒绝"}
 
-def _tg_reply(chat_id, text):
+def _tg_reply(chat_id, text, parse_mode=None):
     # 对交互命令回复，即使 TG_NOTIFY 关闭也允许回复
     if not TG_BOT_TOKEN: return
     try:
-        _session.post(f"{tg_api_url()}/sendMessage", json={"chat_id":str(chat_id), "text":text[:4000], "disable_web_page_preview":True}, timeout=20)
+        payload = {"chat_id":str(chat_id), "text":text[:4000], "disable_web_page_preview":True}
+        if parse_mode: payload["parse_mode"] = parse_mode
+        _session.post(f"{tg_api_url()}/sendMessage", json=payload, timeout=20)
     except Exception as e:
         log.warning("TG reply failed: %s", e)
 
@@ -1154,38 +1156,47 @@ def _tg_playing_text():
     active = [s for s in sessions if isinstance(s, dict) and s.get("NowPlayingItem")]
     if not active:
         return "📭 当前没有正在播放的会话。"
-    lines = [f"🎬 当前正在播放（{len(active)} 个会话）"]
+    esc = lambda v: html.escape(str(v or ""), quote=False)
+    blocks = [f"🎬 <b>当前正在播放</b> · {len(active)} 个会话"]
     if stale:
-        lines.append("⚠️ 监控快照正在重试同步，以下为最近一次数据")
+        blocks.insert(0, "⚠️ 监控快照正在重试同步，以下为最近一次数据")
     for i, s in enumerate(active, 1):
         item = s.get("NowPlayingItem") or {}
         play = s.get("PlayState") or {}
         user = s.get("UserName") or "未知用户"
         device = s.get("DeviceName") or "未知设备"
         client = s.get("Client") or ""
-        device_line = f"{device}（{client}）" if client else device
-        title = item.get("Name") or "未知影片"
+        device_line = f"{device} · {client}" if client else device
+        lines = [f"<b>{i}. {esc(user)}</b>", f"📺 {esc(device_line)}"]
         if item.get("Type") == "Episode" and item.get("SeriesName"):
             season = item.get("ParentIndexNumber")
             episode = item.get("IndexNumber")
             ep = f"S{season:02d}E{episode:02d}" if isinstance(season, int) and isinstance(episode, int) else ""
-            title = f"{item['SeriesName']} {ep} {title}".replace("  ", " ").strip()
-        status = "⏸ 已暂停" if play.get("IsPaused") else "▶ 播放中"
-        if s.get("TranscodingInfo"):
-            status += " · ⚡ 转码"
+            title_line = f"🎞 <b>{esc(item['SeriesName'])}</b>" + (f" · {ep}" if ep else "")
+            if item.get("Name"):
+                title_line += f"\n   {esc(item['Name'])}"
+        else:
+            title_line = f"🎞 {esc(item.get('Name') or '未知影片')}"
+        lines.append(title_line)
         pos = _fmt_ticks(play.get("PositionTicks"))
         total = _fmt_ticks(item.get("RunTimeTicks"))
-        progress = ""
-        if pos and total:
-            progress = f" · {pos} / {total}"
+        if total:
+            pct = 0
             try:
-                if item.get("RunTimeTicks"):
-                    pct = min(100, round(float(play.get("PositionTicks") or 0) / float(item["RunTimeTicks"]) * 100))
-                    progress += f"（{pct}%）"
+                pct = min(100, max(0, round(float(play.get("PositionTicks") or 0) / float(item["RunTimeTicks"]) * 100)))
             except (TypeError, ValueError, ZeroDivisionError):
                 pass
-        lines.append(f"{i}. 👤 {user}\n   📺 {device_line}\n   🎞 {title}{progress}\n   {status}")
-    return "\n".join(lines)
+            filled = round(pct / 100 * 12)
+            bar = "█" * filled + "░" * (12 - filled)
+            lines.append(f"<code>{bar}</code> {pct}% · {pos or '0:00'} / {total}")
+        elif pos:
+            lines.append(f"⏱ {pos} · 时长未知")
+        state = "⏸️ 已暂停" if play.get("IsPaused") else "▶️ 播放中"
+        if s.get("TranscodingInfo"):
+            state += " · ⚡ 转码"
+        lines.append(state)
+        blocks.append("\n".join(lines))
+    return "\n\n".join(blocks)
 
 
 def _tg_command(chat_id, text, username=""):
@@ -1196,7 +1207,7 @@ def _tg_command(chat_id, text, username=""):
         _tg_reply(chat_id, "🐳 鲨鱼求片站管理 Bot\n\n/list — 查看待处理和已下发求片\n/all — 最近求片记录\n/bf — 当前正在播放的用户、设备和影片\n/approve <编号> — MP 订阅下载\n/reject <编号> — 拒绝求片\n\n新求片消息中可直接选择：\n📥 MP 订阅下载\n📤 手动上传\n🚫 拒绝")
         return
     if cmd == "/bf":
-        _tg_reply(chat_id, _tg_playing_text())
+        _tg_reply(chat_id, _tg_playing_text(), parse_mode="HTML")
         return
     if cmd in ("/list", "/all"):
         status_filter = "" if cmd == "/all" else " AND status IN ('pending','requested')"
