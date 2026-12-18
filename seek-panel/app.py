@@ -7,6 +7,7 @@ import os, io, json, sqlite3, logging, threading, time, hmac, secrets, html, re,
 from functools import wraps
 from flask import Flask, request, jsonify, send_file, send_from_directory, abort
 import requests
+from urllib.parse import urlsplit
 
 # ---------- 配置 ----------
 TMDB_API_KEY = os.getenv("TMDB_API_KEY", "")
@@ -49,9 +50,34 @@ log = logging.getLogger("seek-panel")
 
 # ---------- HTTP 会话 ----------
 _session = requests.Session()
-if PROXY:
-    _session.proxies = {"http": PROXY, "https": PROXY}
 _session.headers["Accept"] = "application/json"
+
+def _normalize_proxy(value):
+    value = str(value or "").strip()
+    if not value:
+        return ""
+    if len(value) > 300:
+        raise ValueError("代理地址过长")
+    if "://" not in value:
+        value = "http://" + value
+    try:
+        parts = urlsplit(value)
+        _ = parts.port
+    except ValueError:
+        raise ValueError("代理地址格式不正确")
+    if parts.scheme.lower() not in ("http", "https", "socks5", "socks5h", "socks4"):
+        raise ValueError("代理仅支持 http / https / socks5 / socks4")
+    if not parts.hostname:
+        raise ValueError("代理地址缺少主机名")
+    return value
+
+def _apply_proxy():
+    if PROXY:
+        _session.proxies = {"http": PROXY, "https": PROXY}
+    else:
+        _session.proxies = {}
+
+_apply_proxy()
 
 def tmdb_get(path, **params):
     params["api_key"]  = TMDB_API_KEY
@@ -87,7 +113,7 @@ def _conn():
     return c
 
 def init_db():
-    global MP_BASE, MP_TOKEN, EMBY_BASE, EMBY_API_KEY, _ADMIN_OVERRIDE, _ADMIN_USERNAME_OVERRIDE
+    global MP_BASE, MP_TOKEN, EMBY_BASE, EMBY_API_KEY, PROXY, _ADMIN_OVERRIDE, _ADMIN_USERNAME_OVERRIDE
     with _conn() as c:
         c.executescript("""
         CREATE TABLE IF NOT EXISTS requests (
@@ -148,6 +174,10 @@ def init_db():
             elif setting["key"] == "tg_notify": TG_NOTIFY=setting["value"] == "1"
             elif setting["key"] == "tg_poll": TG_POLL=setting["value"] == "1"
             elif setting["key"] == "admin_token" and setting["value"]: _ADMIN_OVERRIDE=setting["value"]
+        row = c.execute("SELECT value FROM app_settings WHERE key='proxy'").fetchone()
+        if row is not None:
+            PROXY = (row["value"] or "").strip()
+        _apply_proxy()
         if c.execute("SELECT COUNT(*) FROM announcements").fetchone()[0] == 0:
             c.execute("INSERT INTO announcements(content) VALUES (?)", (SITE_NOTICE,))
 
@@ -906,15 +936,21 @@ def api_admin_login():
 @app.get("/api/admin/settings")
 @admin_required
 def api_admin_get_settings():
-    return jsonify({"admin_username":current_admin_username(),"mp_base":MP_BASE,"mp_configured":bool(MP_TOKEN),"admin_password_configured":bool(current_admin_token()),"emby_base":EMBY_BASE,"emby_configured":bool(EMBY_API_KEY or (EMBY_USERNAME and EMBY_PASSWORD)),"tg_configured":bool(TG_BOT_TOKEN and TG_CHAT_IDS),"tg_chat_ids":TG_CHAT_IDS,"tg_notify":TG_NOTIFY,"tg_poll":TG_POLL,"emby_login_required":True})
+    return jsonify({"admin_username":current_admin_username(),"mp_base":MP_BASE,"mp_configured":bool(MP_TOKEN),"admin_password_configured":bool(current_admin_token()),"emby_base":EMBY_BASE,"emby_configured":bool(EMBY_API_KEY or (EMBY_USERNAME and EMBY_PASSWORD)),"tg_configured":bool(TG_BOT_TOKEN and TG_CHAT_IDS),"tg_chat_ids":TG_CHAT_IDS,"tg_notify":TG_NOTIFY,"tg_poll":TG_POLL,"emby_login_required":True,"proxy":PROXY,"proxy_configured":bool(PROXY)})
 
 @app.post("/api/admin/settings")
 @admin_required
 def api_admin_save_settings():
-    global MP_BASE, MP_TOKEN, EMBY_BASE, EMBY_API_KEY, TG_BOT_TOKEN, TG_CHAT_IDS, TG_NOTIFY, TG_POLL, _ADMIN_OVERRIDE
+    global MP_BASE, MP_TOKEN, EMBY_BASE, EMBY_API_KEY, TG_BOT_TOKEN, TG_CHAT_IDS, TG_NOTIFY, TG_POLL, PROXY, _ADMIN_OVERRIDE
     data=request.get_json(silent=True) or {}
     mp_base=str(data.get("mp_base", MP_BASE)).strip().rstrip("/")
     emby_base=str(data.get("emby_base", EMBY_BASE)).strip().rstrip("/")
+    new_proxy = None
+    if data.get("proxy") is not None:
+        try:
+            new_proxy = _normalize_proxy(data.get("proxy"))
+        except ValueError as e:
+            return jsonify({"error": str(e)}), 400
     new_emby_key=data.get("emby_api_key")
     new_tg_token=data.get("tg_bot_token")
     new_tg_chats=str(data.get("tg_chat_ids", "")).strip()
@@ -937,6 +973,9 @@ def api_admin_save_settings():
         if data.get("tg_chat_ids") is not None: TG_CHAT_IDS=[x.strip() for x in new_tg_chats.split(",") if x.strip()]
         if new_tg_notify is not None: TG_NOTIFY=bool(new_tg_notify)
         if new_tg_poll is not None: TG_POLL=bool(new_tg_poll)
+        if new_proxy is not None: PROXY=new_proxy
+    if new_proxy is not None:
+        _apply_proxy()
     with _conn() as c:
         c.execute("INSERT INTO app_settings(key,value) VALUES('emby_base',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(EMBY_BASE,))
         if new_emby_key is not None and str(new_emby_key).strip():
@@ -949,7 +988,29 @@ def api_admin_save_settings():
             c.execute("INSERT INTO app_settings(key,value) VALUES('tg_notify',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",("1" if TG_NOTIFY else "0",))
         if new_tg_poll is not None:
             c.execute("INSERT INTO app_settings(key,value) VALUES('tg_poll',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",("1" if TG_POLL else "0",))
-    return jsonify({"ok":True,"mp_base":MP_BASE,"mp_configured":bool(MP_TOKEN),"emby_base":EMBY_BASE,"emby_configured":bool(EMBY_API_KEY or (EMBY_USERNAME and EMBY_PASSWORD))})
+        if new_proxy is not None:
+            c.execute("INSERT INTO app_settings(key,value) VALUES('proxy',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(PROXY,))
+    return jsonify({"ok":True,"mp_base":MP_BASE,"mp_configured":bool(MP_TOKEN),"emby_base":EMBY_BASE,"emby_configured":bool(EMBY_API_KEY or (EMBY_USERNAME and EMBY_PASSWORD)),"proxy":PROXY,"proxy_configured":bool(PROXY)})
+
+@app.post("/api/admin/proxy/test")
+@admin_required
+def api_admin_proxy_test():
+    data=request.get_json(silent=True) or {}
+    try:
+        test_proxy=_normalize_proxy(data.get("proxy", PROXY))
+    except ValueError as e:
+        return jsonify({"ok":False,"error":str(e)}),400
+    probe=requests.Session()
+    probe.headers["Accept"]="application/json"
+    if test_proxy:
+        probe.proxies={"http":test_proxy,"https":test_proxy}
+    try:
+        r=probe.get(f"{TMDB_BASE}/configuration", params={"api_key":TMDB_API_KEY}, timeout=12)
+        if r.status_code==200:
+            return jsonify({"ok":True,"proxy":test_proxy,"message":"代理连接 TMDB 正常"})
+        return jsonify({"ok":False,"error":f"TMDB 返回 HTTP {r.status_code}"}),502
+    except requests.RequestException as e:
+        return jsonify({"ok":False,"error":"代理连接失败："+type(e).__name__}),502
 
 @app.post("/api/tg/test")
 @admin_required

@@ -107,6 +107,8 @@
       $('#seek-tg-notify').checked = !!d.tg_notify;
       $('#seek-tg-poll').checked = !!d.tg_poll;
       $('#seek-tg-hint').textContent = d.tg_configured ? 'Bot Token 已配置（不会显示）' : '尚未配置 Bot Token';
+      $('#seek-proxy').value = d.proxy || '';
+      $('#seek-proxy-hint').textContent = d.proxy_configured ? '当前已启用代理；留空保存可改为直连。TMDB / Telegram 请求会走此代理。' : '当前直连（未使用代理）。支持 http:// / https:// / socks5://。';
     } catch (err) { seekMsg('对接设置加载失败：' + err.message, true); }
   }
   async function seekSave(payload, okText) {
@@ -149,6 +151,8 @@
       try { await seekApi('/api/announcements/' + b.dataset.delNotice, { method: 'DELETE' }); seekMsg('公告已删除'); loadSeekNotices(); }
       catch (err) { seekMsg('公告删除失败：' + err.message, true); }
     });
+    $('#seek-proxy-save').addEventListener('click', () => seekSave({ proxy: $('#seek-proxy').value.trim() }, '代理配置已保存'));
+    $('#seek-proxy-test').addEventListener('click', async () => { try { const d = await seekApi('/api/admin/proxy/test', { method: 'POST', body: JSON.stringify({ proxy: $('#seek-proxy').value.trim() }) }); seekMsg(d.message || (d.ok ? '代理连接正常' : '代理连接失败'), !d.ok); } catch (err) { seekMsg('测试失败：' + err.message, true); } });
     $('#seek-mp-save').addEventListener('click', () => seekSave({ mp_base: $('#seek-mp-base').value.trim(), mp_token: $('#seek-mp-token').value.trim() || null }, 'MoviePilot 配置已保存').then(ok => { if (ok) $('#seek-mp-token').value = ''; }));
     $('#seek-mp-test').addEventListener('click', async () => { try { const d = await seekApi('/api/health'); seekMsg(d.mp_ok ? 'MoviePilot 连接正常' : 'MoviePilot 连接失败', !d.mp_ok); } catch (err) { seekMsg('测试失败：' + err.message, true); } });
     $('#seek-emby-save').addEventListener('click', () => seekSave({ emby_base: $('#seek-emby-base').value.trim(), emby_api_key: $('#seek-emby-key').value.trim() || null }, 'Emby 配置已保存').then(ok => { if (ok) $('#seek-emby-key').value = ''; }));
