@@ -1,0 +1,85 @@
+services:
+  admin:
+    image: python:3.12-alpine
+    container_name: emby-live-admin
+    network_mode: host
+    user: "1000:1001"
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    environment:
+      BIND: "0.0.0.0"
+      PORT: "8791"
+      ADMIN_DATA_DIR: /data
+      ADMIN_STATIC_DIR: /app/admin-static
+      INTERNAL_KEY_FILE: /bridge/internal.key
+      POLL_SECONDS: "5"
+    volumes:
+      - ./admin-static:/app/admin-static:ro
+      - ./admin_server.py:/app/admin_server.py:ro
+      - ./state:/data
+      - ./bridge:/bridge
+    command: ["python3", "/app/admin_server.py"]
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    container_name: emby-live-monitor-web
+    network_mode: host
+    user: "1000:1001"
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    environment:
+      BIND: "0.0.0.0"
+      PORT: "8790"
+      PYTHONDONTWRITEBYTECODE: "1"
+      TZ: Asia/Shanghai
+      PUBLIC_DIR: /app/public
+      ADMIN_INTERNAL_URL: http://127.0.0.1:8791
+      SEEK_URL: http://127.0.0.1:8867
+      SEEK_INTERNAL_PORT: "8867"
+      DB_PATH: /app/data/requests.db
+      INTERNAL_KEY_FILE: /bridge/internal.key
+      SNAPSHOT_CACHE_SECONDS: "2"
+      TMDB_API_KEY: ${SEEK_TMDB_API_KEY:-}
+      TMDB_LANG: ${SEEK_TMDB_LANG:-zh-CN}
+      PROXY: ${SEEK_PROXY:-}
+      MP_BASE: ${SEEK_MP_BASE:-http://host.docker.internal:13000}
+      MP_TOKEN: ${SEEK_MP_TOKEN:-}
+      TG_BOT_TOKEN: ${SEEK_TG_BOT_TOKEN:-}
+      TG_CHAT_IDS: ${SEEK_TG_CHAT_IDS:-}
+      TG_NOTIFY: ${SEEK_TG_NOTIFY:-1}
+      TG_POLL: ${SEEK_TG_POLL:-1}
+      ADMIN_USERNAME: ${SEEK_ADMIN_USERNAME:-admin}
+      ADMIN_TOKEN: ${SEEK_ADMIN_TOKEN:-}
+      EMBY_BASE: ${SEEK_EMBY_BASE:-http://host.docker.internal:8096}
+      EMBY_USERNAME: ${SEEK_EMBY_USERNAME:-}
+      EMBY_PASSWORD: ${SEEK_EMBY_PASSWORD:-}
+      EMBY_API_KEY: ${SEEK_EMBY_API_KEY:-}
+      SITE_NAME: ${SEEK_SITE_NAME:-鲨鱼求片站}
+      SITE_NOTICE: ${SEEK_SITE_NOTICE:-本服务仅供自用}
+      QUALITIES: ${SEEK_QUALITIES:-1080p,2160p,2160p DoVi,HDR10,4K Remux,BD Remux,SDR Remux}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./public:/app/public:ro
+      - ./monitor_server.py:/app/monitor_server.py:ro
+      - ./seek-panel/app.py:/app/seek-panel/app.py:ro
+      - ./seek-panel/static:/app/seek-panel/static:ro
+      - ./seek-panel/data:/app/data
+      - ./bridge:/bridge:ro
+    command: ["python", "/app/monitor_server.py"]
+    depends_on:
+      - admin

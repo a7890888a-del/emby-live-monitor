@@ -1,0 +1,80 @@
+html[data-skin="mecha"] { --bg:#0b0915; --surface:#110f1d; --surface-2:#171326; --surface-3:#211a36; --line:rgba(186,139,255,.15); --line-strong:rgba(186,139,255,.28); --cyan:#b994ff; --violet:#e767ff; --amber:#ff985c; --green:#75eac1; --red:#ff668e; --accent-rgb:168,112,255; }
+html[data-skin="frost"] { --bg:#07111e; --surface:#0c1726; --surface-2:#102137; --surface-3:#172c45; --line:rgba(107,196,255,.15); --line-strong:rgba(107,196,255,.28); --cyan:#73dfff; --violet:#7ca7ff; --amber:#ff91ac; --green:#7de8d2; --red:#ff6e9a; --accent-rgb:82,177,255; }
+html[data-skin="solar"] { --bg:#160d0b; --surface:#1d1311; --surface-2:#281815; --surface-3:#38221a; --line:rgba(255,184,94,.15); --line-strong:rgba(255,184,94,.29); --cyan:#ffd071; --violet:#ff9b55; --amber:#ff7058; --green:#c4e17a; --red:#ff5968; --accent-rgb:255,164,66; }
+html[data-skin="neon"] { --bg:#100a18; --surface:#171020; --surface-2:#21132c; --surface-3:#311a3b; --line:rgba(255,104,225,.15); --line-strong:rgba(255,104,225,.29); --cyan:#ff78df; --violet:#b78aff; --amber:#ffad68; --green:#65e7d1; --red:#ff668c; --accent-rgb:239,84,213; }
+html[data-skin="pikachu"] { --bg:#080f20; --surface:#101b32; --surface-2:#14223d; --surface-3:#1a2b49; --line:rgba(255,210,60,.17); --line-strong:rgba(255,210,60,.3); --cyan:#ffd33c; --violet:#7a9cff; --amber:#ffb43f; --green:#55ddb2; --red:#ff627d; --accent-rgb:255,210,60; }
+
+.brand-mark { border-color:rgba(var(--accent-rgb),.78); color:var(--cyan); box-shadow:0 0 23px rgba(var(--accent-rgb),.13),inset 0 0 12px rgba(var(--accent-rgb),.09); }
+.nav-item.active { background:linear-gradient(90deg,rgba(var(--accent-rgb),.13),rgba(var(--accent-rgb),.025)); box-shadow:inset 2px 0 0 var(--cyan); }
+.primary-button { border-color:rgba(var(--accent-rgb),.48); background:rgba(var(--accent-rgb),.11); color:var(--cyan); }
+.primary-button:hover { background:rgba(var(--accent-rgb),.2); box-shadow:0 0 25px rgba(var(--accent-rgb),.1); }
+.settings-modal input:focus,.settings-modal select:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(var(--accent-rgb),.1); }
+.hero-banner { --hero-glow:var(--cyan); position:relative; min-height:252px; margin:0 0 18px; overflow:hidden; isolation:isolate; border:1px solid rgba(var(--accent-rgb),.42); border-radius:20px; background:linear-gradient(112deg,#100d1c 0%,#131025 53%,#0b1020 100%); box-shadow:0 16px 55px rgba(0,0,0,.22),inset 0 0 36px rgba(var(--accent-rgb),.06); }
+.hero-cover { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 43%; opacity:.92; transform:scale(1.025); filter:saturate(.93) contrast(1.05); animation:coverFloat 22s ease-in-out infinite alternate; }
+.hero-veil { position:absolute; z-index:1; inset:0; background:linear-gradient(90deg,rgba(10,8,20,.97) 0%,rgba(10,8,20,.86) 28%,rgba(10,8,20,.38) 52%,rgba(10,8,20,.08) 77%,rgba(10,8,20,.26) 100%),linear-gradient(0deg,rgba(5,7,13,.62),transparent 38%,rgba(5,7,13,.12)); }
+.hero-atmosphere { position:absolute; z-index:1; inset:-30%; background:radial-gradient(ellipse at 75% 52%,rgba(var(--accent-rgb),.2),transparent 39%),radial-gradient(ellipse at 91% 14%,rgba(255,255,255,.09),transparent 26%); mix-blend-mode:screen; animation:atmosphereDrift 11s ease-in-out infinite alternate; pointer-events:none; }
+.hero-sweep { position:absolute; z-index:2; top:-60%; left:-44%; width:30%; height:220%; transform:rotate(18deg); background:linear-gradient(90deg,transparent,rgba(255,255,255,.035),rgba(var(--accent-rgb),.12),rgba(255,255,255,.04),transparent); filter:blur(4px); animation:sweepAcross 9s ease-in-out infinite; pointer-events:none; }
+.hero-particles { position:absolute; z-index:2; inset:0; opacity:.42; background-image:radial-gradient(circle,rgba(255,255,255,.8) 0 1px,transparent 1.7px),radial-gradient(circle,rgba(var(--accent-rgb),.9) 0 1px,transparent 1.8px); background-size:83px 71px,131px 113px; background-position:17px 5px,49px 31px; mask-image:linear-gradient(90deg,transparent 25%,#000 60%); animation:particleDrift 18s linear infinite; pointer-events:none; }
+.hero-copy { position:relative; z-index:3; width:min(62%,690px); padding:25px 32px 22px; }
+.hero-kicker { display:flex; align-items:center; gap:9px; color:rgba(241,241,255,.72); font:9px var(--mono); letter-spacing:.16em; }
+.hero-kicker i { color:var(--cyan); font-style:normal; }.hero-kicker b { margin-left:8px; padding:4px 7px; border:1px solid rgba(var(--accent-rgb),.3); border-radius:4px; color:var(--green); background:rgba(5,8,14,.38); font:8px var(--mono); letter-spacing:.08em; }
+.hero-live-dot { width:6px; height:6px; border-radius:50%; background:var(--red); box-shadow:0 0 11px var(--red); animation:liveBlink 1.9s ease-in-out infinite; }
+.hero-copy h2 { margin:18px 0 7px; color:#f5f2ff; font-size:clamp(25px,3vw,37px); line-height:1.16; font-weight:680; letter-spacing:-.045em; text-shadow:0 2px 22px rgba(0,0,0,.42); }
+.hero-copy h2 em { color:var(--cyan); font-style:normal; text-shadow:0 0 24px rgba(var(--accent-rgb),.34); }
+.hero-copy p { color:rgba(224,222,245,.58); font:9px var(--mono); letter-spacing:.15em; }
+.hero-specs { display:flex; align-items:center; gap:13px; margin-top:17px; color:rgba(232,229,247,.68); font:8px var(--mono); letter-spacing:.11em; }
+.hero-specs strong { color:#fff; font-size:12px; font-weight:600; }.hero-specs i { width:1px; height:13px; background:rgba(255,255,255,.22); }.hero-specs b { color:var(--green); font-size:8px; }
+.skin-switcher { position:absolute; z-index:5; top:16px; right:17px; display:flex; gap:5px; padding:5px; border:1px solid rgba(255,255,255,.14); border-radius:10px; background:rgba(7,9,17,.48); backdrop-filter:blur(12px); }
+.skin-option { min-height:28px; display:flex; align-items:center; gap:6px; padding:0 8px; border:1px solid transparent; border-radius:7px; color:rgba(243,241,255,.65); background:transparent; font:9px var(--sans); white-space:nowrap; transition:.2s ease; }
+.skin-option i { width:8px; height:8px; flex:none; border-radius:50%; background:var(--swatch); box-shadow:0 0 10px var(--swatch); }
+.skin-option[data-skin="mecha"] { --swatch:#bf91ff; background-image:linear-gradient(90deg,rgba(5,7,14,.78),rgba(5,7,14,.42)),url('./skins/mecha.webp'); background-size:cover; background-position:78% center; }.skin-option[data-skin="frost"] { --swatch:#70dcff; background-image:linear-gradient(90deg,rgba(5,7,14,.78),rgba(5,7,14,.42)),url('./skins/frost.webp'); background-size:cover; background-position:78% center; }.skin-option[data-skin="solar"] { --swatch:#ffc36a; background-image:linear-gradient(90deg,rgba(5,7,14,.78),rgba(5,7,14,.42)),url('./skins/solar.webp'); background-size:cover; background-position:78% center; }.skin-option[data-skin="neon"] { --swatch:#ff62d5; background-image:linear-gradient(90deg,rgba(5,7,14,.78),rgba(5,7,14,.42)),url('./skins/neon.webp'); background-size:cover; background-position:78% center; }
+.skin-option:hover { color:#fff; background-color:rgba(255,255,255,.07); }.skin-option.active { border-color:rgba(var(--accent-rgb),.42); color:#fff; background-color:rgba(var(--accent-rgb),.13); box-shadow:0 0 17px rgba(var(--accent-rgb),.09); }
+.hero-stamp { position:absolute; z-index:3; right:30px; bottom:26px; display:flex; align-items:center; gap:10px; color:rgba(255,255,255,.55); font:8px var(--mono); letter-spacing:.12em; text-align:right; }
+.hero-stamp b { padding:8px 10px; border:1px solid rgba(var(--accent-rgb),.5); border-radius:7px; color:#fff; background:rgba(8,10,18,.5); font:700 9px/1.15 var(--mono); letter-spacing:.1em; box-shadow:0 0 22px rgba(var(--accent-rgb),.16); }
+.hero-stamp i { position:absolute; right:-8px; top:-12px; width:38px; height:38px; border:1px solid rgba(var(--accent-rgb),.45); border-left-color:transparent; border-radius:50%; animation:stampSpin 9s linear infinite; }
+.hero-ribbon { position:absolute; z-index:4; right:17px; bottom:12px; color:rgba(239,237,255,.5); font:7px var(--mono); letter-spacing:.15em; }.hero-ribbon i { display:inline-block; width:5px; height:5px; margin-right:5px; border-radius:50%; background:var(--cyan); box-shadow:0 0 8px var(--cyan); }
+@keyframes coverFloat { from { transform:scale(1.025) translate3d(0,0,0); } to { transform:scale(1.075) translate3d(-1.2%,.5%,0); } }
+@keyframes atmosphereDrift { from { transform:translate3d(-2%,1%,0) scale(.98); opacity:.55; } to { transform:translate3d(2%,-1%,0) scale(1.04); opacity:1; } }
+@keyframes sweepAcross { 0%,18% { left:-44%; opacity:0; } 32% { opacity:.75; } 72% { opacity:.45; } 100% { left:125%; opacity:0; } }
+@keyframes particleDrift { from { background-position:17px 5px,49px 31px; } to { background-position:100px 82px,-82px 144px; } }
+@keyframes liveBlink { 0%,100% { opacity:1; } 50% { opacity:.38; } }
+@keyframes stampSpin { to { transform:rotate(360deg); } }
+@media (max-width:820px) { .hero-banner { min-height:245px; }.hero-copy { width:67%; padding:53px 24px 20px; }.hero-copy h2 { font-size:29px; }.skin-switcher { top:12px; right:12px; }.hero-stamp { right:22px; bottom:27px; } }
+@media (max-width:580px) { .hero-banner { min-height:276px; margin-bottom:12px; border-radius:15px; }.hero-cover { object-position:64% 44%; opacity:.78; }.hero-veil { background:linear-gradient(90deg,rgba(10,8,20,.96),rgba(10,8,20,.77) 47%,rgba(10,8,20,.18)),linear-gradient(0deg,rgba(5,7,13,.72),transparent 56%); }.skin-switcher { left:9px; right:9px; top:9px; justify-content:space-between; gap:2px; padding:4px; }.skin-option { min-width:0; flex:1; justify-content:center; gap:4px; padding:0 4px; font-size:8px; }.skin-option i { width:6px; height:6px; }.hero-copy { width:100%; padding:58px 16px 20px; }.hero-copy h2 { margin-top:22px; font-size:25px; }.hero-copy p { max-width:245px; font-size:7px; letter-spacing:.1em; }.hero-kicker { gap:6px; font-size:7px; }.hero-kicker b { margin-left:2px; font-size:7px; }.hero-specs { gap:8px; margin-top:15px; font-size:7px; }.hero-stamp { display:none; }.hero-ribbon { right:10px; bottom:9px; font-size:6px; }.hero-particles { opacity:.28; } }
+@media (prefers-reduced-motion:reduce) { .hero-cover,.hero-atmosphere,.hero-sweep,.hero-particles,.hero-live-dot,.hero-stamp i { animation:none !important; } }
+
+/* The cover is now the right-side source artwork, not a full-bleed vector mascot. */
+.hero-cover { inset:auto -1.5% auto auto; top:-20%; z-index:0; width:auto; height:150%; max-width:64%; object-fit:contain; object-position:right center; opacity:.98; transform-origin:right center; filter:saturate(1.04) contrast(1.06); }
+.hero-veil { background:linear-gradient(90deg,rgba(10,8,20,.985) 0%,rgba(10,8,20,.93) 31%,rgba(10,8,20,.65) 49%,rgba(10,8,20,.14) 70%,rgba(10,8,20,.06) 100%),linear-gradient(0deg,rgba(5,7,13,.45),transparent 29%,rgba(5,7,13,.14)); }
+.hero-copy { width:min(58%,650px); }
+.hero-stamp { display:none; }
+html[data-skin="frost"] .hero-cover { filter:saturate(1.12) contrast(1.08) hue-rotate(-3deg); }
+html[data-skin="solar"] .hero-cover { filter:sepia(.28) saturate(1.45) hue-rotate(-9deg) contrast(1.08); }
+html[data-skin="neon"] .hero-cover { filter:saturate(1.35) hue-rotate(18deg) contrast(1.07); }
+@media (max-width:820px) { .hero-cover { top:-13%; right:-3%; height:132%; max-width:64%; opacity:.92; }.hero-copy { width:65%; } }
+@media (max-width:580px) { .hero-cover { top:13%; right:-6%; width:72%; height:auto; max-width:none; opacity:.74; object-position:right center; }.hero-veil { background:linear-gradient(90deg,rgba(10,8,20,.97),rgba(10,8,20,.86) 43%,rgba(10,8,20,.44) 72%,rgba(10,8,20,.12)),linear-gradient(0deg,rgba(5,7,13,.74),transparent 64%); }.hero-copy { width:100%; } }
+
+
+/* Pikachu / Volt mode */
+.skin-option[data-skin="pikachu"] { --swatch:#ffd43b; background-image:linear-gradient(90deg,rgba(4,12,28,.58),rgba(4,12,28,.14)),url('./skins/pikachu/dashboard.webp'); background-size:cover; background-position:70% center; }
+.hero-banner[data-skin="pikachu"] { min-height:292px; border-color:rgba(255,211,60,.58); background-color:#08152d; background-image:linear-gradient(90deg,rgba(5,13,31,.75),rgba(5,13,31,.30) 48%,rgba(5,13,31,.02)),url('./skins/pikachu/field.webp'); background-position:center,center 47%; background-size:cover,cover; box-shadow:0 16px 55px rgba(0,0,0,.28),inset 0 0 44px rgba(67,158,255,.13); }
+.hero-banner[data-skin="pikachu"] .hero-cover { top:0; right:-3%; height:110%; max-width:66%; opacity:1; object-position:right center; transform:scale(1.015); filter:drop-shadow(0 0 22px rgba(255,204,45,.25)) saturate(1.08); animation:pikaFloat 6.5s ease-in-out infinite alternate; }
+.hero-banner[data-skin="pikachu"] .hero-veil { background:linear-gradient(90deg,rgba(4,11,27,.9) 0%,rgba(4,11,27,.76) 33%,rgba(4,11,27,.35) 54%,rgba(4,11,27,.02) 79%),linear-gradient(0deg,rgba(5,11,25,.34),transparent 48%,rgba(5,11,25,.12)); }
+.hero-banner[data-skin="pikachu"] .hero-atmosphere { background:radial-gradient(ellipse at 82% 52%,rgba(255,211,60,.23),transparent 34%),radial-gradient(ellipse at 64% 40%,rgba(54,183,255,.22),transparent 43%); }
+.hero-banner[data-skin="pikachu"] .hero-copy h2 em { color:#ffda4a; text-shadow:0 0 24px rgba(255,211,60,.42); }
+.hero-banner[data-skin="pikachu"] .hero-copy p { color:rgba(207,225,255,.75); }
+.hero-banner[data-skin="pikachu"] .hero-live-dot { background:#ffd43b; box-shadow:0 0 11px #ffd43b; }
+.pikachu-zap { display:none; }
+.hero-banner[data-skin="pikachu"] .pikachu-zap { display:block; position:absolute; z-index:2; inset:0; width:100%; height:100%; object-fit:fill; opacity:0; mix-blend-mode:screen; pointer-events:none; filter:drop-shadow(0 0 8px rgba(255,218,65,.45)); animation:pikachuFlash 5.2s ease-in-out infinite; }
+.hero-banner[data-skin="pikachu"] .hero-sweep { background:linear-gradient(90deg,transparent,rgba(255,235,123,.04),rgba(255,213,52,.24),rgba(130,226,255,.13),transparent); }
+.hero-banner[data-skin="pikachu"] .hero-particles { background-image:radial-gradient(circle,rgba(255,231,117,.95) 0 1px,transparent 1.8px),radial-gradient(circle,rgba(85,212,255,.9) 0 1px,transparent 1.8px); }
+.hero-banner[data-skin="pikachu"] .hero-ribbon i { background:#ffd43b; box-shadow:0 0 9px #ffd43b; }
+@keyframes pikaFloat { from { transform:scale(1.015) translate3d(0,0,0); } to { transform:scale(1.06) translate3d(-.7%,-.8%,0); } }
+@keyframes pikachuFlash { 0%,72%,100% { opacity:0; } 76% { opacity:.12; } 78% { opacity:.82; } 81% { opacity:.35; } 83% { opacity:.75; } 86% { opacity:0; } }
+@media (max-width:580px) {
+  .hero-banner[data-skin="pikachu"] { min-height:292px; }
+  .hero-banner[data-skin="pikachu"] .hero-cover { top:24%; right:-9%; width:64%; height:auto; max-width:none; opacity:.82; }
+  .hero-banner[data-skin="pikachu"] .hero-veil { background:linear-gradient(90deg,rgba(4,11,27,.94),rgba(4,11,27,.81) 43%,rgba(4,11,27,.26) 76%,rgba(4,11,27,.04)),linear-gradient(0deg,rgba(5,11,25,.53),transparent 61%); }
+  .hero-banner[data-skin="pikachu"] .pikachu-zap { inset:8% -2%; width:104%; height:84%; }
+}
+@media (prefers-reduced-motion:reduce) { .hero-banner[data-skin="pikachu"] .hero-cover,.hero-banner[data-skin="pikachu"] .pikachu-zap { animation:none !important; } }

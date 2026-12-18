@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=2">
+<title>鲨鱼求片站</title>
+<link rel="stylesheet" href="/seek/style.css?v=20261218-pager1">
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐳</text></svg>">
+</head>
+<body>
+
+<div id="app">
+  <!-- 顶部 Hero 大图 -->
+  <header class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-mask"></div>
+    <div class="hero-inner">
+      <div class="brand">
+        <div class="logo">🐳</div>
+        <div>
+          <div class="brand-name" id="logoText">鲨鱼求片站</div>
+          <div class="brand-sub">Shark Movie Request</div>
+        </div>
+      </div>
+      <nav class="tabs">
+        <a class="tab active" data-view="search">🔍 搜索结果</a>
+        <a class="tab" data-view="mine">📚 我的求片</a>
+      </nav>
+      <div class="userbar">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换暗色主题" title="切换明暗主题"><span id="themeIcon">☾</span></button>
+        <span class="mp-dot" id="mpDot" title="MoviePilot 状态"></span>
+        <span id="userName" class="username">未登录</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 公告条 -->
+  <section class="notice" id="noticeBar">
+    <div class="notice-inner">
+      <div class="notice-icon">💡</div>
+      <div class="notice-body">
+        <div class="notice-title">会员公告</div>
+        <div class="notice-text" id="noticeText">加载中…</div>
+      </div>
+      <button class="notice-close" id="noticeClose" title="关闭">×</button>
+    </div>
+  </section>
+
+  <main>
+    <!-- 搜索视图 -->
+    <section id="view-search" class="view">
+      <div class="searchbox">
+        <div class="search-tabs">
+          <button class="st active" data-type="multi">综合</button>
+          <button class="st" data-type="tv">剧集</button>
+          <button class="st" data-type="movie">电影</button>
+        </div>
+        <div class="search-row">
+          <input id="searchInput" type="text" placeholder="输入电影或剧集名，如：兰香如故" autocomplete="off">
+          <button id="searchBtn">🔍 搜索</button>
+        </div>
+      </div>
+      <div id="searchStatus" class="status" style="display:none"></div>
+      <div id="searchResults" class="grid"></div>
+      <div id="searchPaging" class="paging" style="display:none">
+        <button id="prevPage">← 上一页</button>
+        <span id="pageInfo">1 / 1</span>
+        <button id="nextPage">下一页 →</button>
+      </div>
+      <div id="emptySearch" class="empty">
+        <div class="empty-icon">🎬</div>
+        <p>开始搜索你喜欢的电影和剧集</p>
+        <div class="hint">支持中文/英文/拼音，点击卡片查看详情并求片</div>
+      </div>
+    </section>
+
+    <!-- 我的求片视图 -->
+    <section id="view-mine" class="view hidden">
+      <div class="mine-header">
+        <div class="filter">
+          <button class="chip active" data-status="">全部</button>
+          <button class="chip" data-status="pending">⏳ 待处理</button>
+          <button class="chip" data-status="requested">📥 已下发</button>
+          <button class="chip" data-status="done">✅ 已入库</button>
+          <button class="chip" data-status="failed">❌ 失败</button>
+          <button class="chip" data-status="rejected">🚫 已拒绝</button>
+        </div>
+        <div class="mine-actions">
+          <span id="mineStats" class="stats"></span>
+          <button id="refreshMine" class="btn-ghost">↻ 刷新</button>
+        </div>
+      </div>
+      <div id="mineStatus" class="status" style="display:none"></div>
+      <div id="mineList" class="grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <span id="footSite">鲨鱼求片站</span>
+    <span class="dot">·</span>
+    Powered by TMDB
+    <span id="mpStatus"></span>
+    <span class="dot">·</span>
+    <span id="footTime"></span>
+  </footer>
+</div>
+
+<!-- 详情弹窗 -->
+<div id="modal" class="modal hidden">
+  <div class="modal-mask" data-close></div>
+  <div class="modal-box">
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<script src="/seek/app.js?v=20261218-newest1"></script>
+</body>
+</html>

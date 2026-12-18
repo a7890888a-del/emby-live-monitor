@@ -1,0 +1,8 @@
+state
+.env
+bridge
+seek-panel/data
+seek-panel/.env
+**/__pycache__
+**/*.pyc
+*.zip

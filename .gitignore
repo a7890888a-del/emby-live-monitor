@@ -1,0 +1,13 @@
+# local secrets and runtime state
+.env
+state/
+bridge/
+seek-panel/.env
+seek-panel/data/
+
+# local caches / build output
+__pycache__/
+*.pyc
+*.log
+*.zip
+.DS_Store

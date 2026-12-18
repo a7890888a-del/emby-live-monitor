@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080b12">
+  <base href="/">
+  <title>管理入口 · Emby Live</title>
+  <link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+  <main class="auth-wrap">
+    <div class="brand"><span>E</span><div><b>EMBY LIVE</b><small>ADMIN CONSOLE</small></div></div>
+    <section class="auth-card" id="login-card">
+      <div class="kicker">RESTRICTED / ADMIN ONLY</div>
+      <h1>管理员入口</h1>
+      <p>用户可以查看在线状态；Emby 地址、API Key 和权限设置仅此处可修改。</p>
+      <form id="login-form">
+        <label>管理员密码<input id="login-password" type="password" autocomplete="current-password" required minlength="14"></label>
+        <div class="error" id="login-error" hidden></div>
+        <button class="primary" type="submit">安全登录 <span>→</span></button>
+      </form>
+    </section>
+    <section class="auth-card" id="setup-card" hidden>
+      <div class="kicker">FIRST RUN / SECURE SETUP</div>
+      <h1>完成管理员初始化</h1>
+      <p>首次部署密码写在服务器文件 <code>/data/initial-admin-password.txt</code>，SSH 读取后设置新密码。新密码至少 14 位。</p>
+      <form id="setup-form">
+        <label>初始密码<input id="setup-current" type="password" required autocomplete="current-password"></label>
+        <label>新管理员密码<input id="setup-new" type="password" required minlength="14" autocomplete="new-password"></label>
+        <label>确认新密码<input id="setup-confirm" type="password" required minlength="14" autocomplete="new-password"></label>
+        <div class="error" id="setup-error" hidden></div>
+        <button class="primary" type="submit">设置密码并登录 <span>→</span></button>
+      </form>
+    </section>
+    <section class="console" id="console" hidden><header class="console-head"><div><div class="kicker">ADMIN / CONTROL ROOM</div><h1>管理控制台</h1></div><button class="ghost" id="logout">退出管理</button></header>
+      <div class="notice"><strong>权限隔离已启用</strong><span>普通用户只能读取在线会话；此页面和设置 API 需要管理员密码。</span></div>
+      <nav class="admin-tabs" id="admin-tabs" role="tablist">
+        <button class="admin-tab active" type="button" data-admin-page="emby">⚡ Emby 连接</button>
+        <button class="admin-tab" type="button" data-admin-page="modules">◈ 用户端模块</button>
+        <button class="admin-tab" type="button" data-admin-page="seek">⌕ 求片管理</button>
+        <button class="admin-tab" type="button" data-admin-page="brand">✦ 品牌外观</button>
+        <button class="admin-tab" type="button" data-admin-page="security">⚿ 入口与安全</button>
+      </nav>
+      <div class="admin-page" id="admin-page-emby">
+        <form id="config-form">
+        <label>Emby 服务器地址<input id="emby-url" type="url" placeholder="http://192.168.1.122:8096" required></label>
+        <label>Emby API Key<input id="emby-key" type="password" autocomplete="new-password" placeholder="留空则保留当前 Key"></label>
+        <div class="key-state" id="key-state">尚未配置 API Key</div>
+        <div class="error" id="config-error" hidden></div>
+        <div class="success" id="config-success" hidden></div>
+        <div class="actions"><button class="danger" id="disconnect" type="button">断开 Emby</button><button class="primary" type="submit">测试并保存 <span>→</span></button></div>
+      </form>
+      </div>
+      <div class="admin-page" id="admin-page-modules" hidden>
+        <section class="modules-section">
+        <div><div class="kicker">USER PAGE MODULES</div><h2>用户端模块设置</h2><p class="section-copy">勾选普通用户可见的模块，并用 ↑ ↓ 调整显示顺序。至少保留一个模块。</p></div>
+        <div class="module-list" id="module-list"></div>
+        <div class="error" id="module-error" hidden></div><div class="success" id="module-success" hidden></div>
+        <button class="ghost" id="save-modules" type="button">保存模块设置</button>
+      </section>
+      </div>
+      <div class="admin-page" id="admin-page-seek" hidden>
+        <section class="seek-admin" id="seek-admin">
+        <div class="seek-admin-head">
+          <div><div class="kicker">SEEK STATION ADMIN</div><h2>求片管理</h2><p class="section-copy">求片队列、公告、MoviePilot / Emby / Telegram 对接全部在这里管理，操作复用当前管理员登录。</p></div>
+          <div class="seek-tabs" role="tablist">
+            <button class="seek-tab active" type="button" data-seek-tab="overview">总览</button>
+            <button class="seek-tab" type="button" data-seek-tab="requests">求片记录</button>
+            <button class="seek-tab" type="button" data-seek-tab="notices">公告</button>
+            <button class="seek-tab" type="button" data-seek-tab="settings">对接设置</button>
+          </div>
+        </div>
+        <div class="seek-msg" id="seek-msg" hidden></div>
+        <div class="seek-panel" id="seek-panel-overview">
+          <div class="seek-stats">
+            <div><span>累计求片</span><strong id="seek-stat-total">—</strong></div>
+            <div><span>待处理队列</span><strong id="seek-stat-queue">—</strong></div>
+            <div><span>已入库</span><strong id="seek-stat-done">—</strong></div>
+            <div><span>活跃用户</span><strong id="seek-stat-users">—</strong></div>
+          </div>
+          <div class="seek-overview-grid">
+            <div class="seek-card"><div class="seek-card-head"><h3>最近求片</h3><button class="ghost seek-mini" type="button" id="seek-open-requests">全部记录 →</button></div><div class="seek-table-wrap"><table class="seek-table"><thead><tr><th>资源</th><th>用户</th><th>状态</th><th>时间</th></tr></thead><tbody id="seek-recent-rows"></tbody></table></div></div>
+            <div class="seek-card"><h3>服务状态</h3><div class="seek-badges" id="seek-service-badges"></div><div class="seek-notice-preview"><small>当前公告</small><p id="seek-notice-preview">—</p></div></div>
+          </div>
+        </div>
+        <div class="seek-panel" id="seek-panel-requests" hidden>
+          <div class="seek-toolbar">
+            <input id="seek-request-q" type="search" placeholder="搜索标题、用户或编号" autocomplete="off">
+            <select id="seek-request-status"><option value="">全部状态</option><option value="pending">待处理</option><option value="requested">已下发</option><option value="done">已入库</option><option value="failed">失败</option><option value="rejected">已拒绝</option></select>
+            <button class="ghost" type="button" id="seek-request-search">筛选</button>
+            <button class="ghost" type="button" id="seek-request-reload">刷新</button>
+          </div>
+          <div class="seek-bulk">
+            <label><input type="checkbox" id="seek-select-all"> 本页全选</label>
+            <select id="seek-bulk-status"><option value="">批量修改状态…</option><option value="pending">待处理</option><option value="requested">已下发</option><option value="done">已入库</option><option value="failed">失败</option><option value="rejected">已拒绝</option></select>
+            <button class="primary seek-mini" type="button" id="seek-bulk-apply">应用</button>
+            <span id="seek-selected-count">已选 0 条</span>
+          </div>
+          <div class="seek-table-wrap"><table class="seek-table"><thead><tr><th></th><th>编号 / 资源</th><th>用户</th><th>画质</th><th>状态</th><th>提交时间</th><th></th></tr></thead><tbody id="seek-request-rows"></tbody></table></div>
+        </div>
+        <div class="seek-panel" id="seek-panel-notices" hidden>
+          <div class="seek-two-col">
+            <div class="seek-card"><h3>发布公告</h3><textarea id="seek-notice-input" maxlength="500" rows="4" placeholder="输入公告内容，最多 500 字"></textarea><div class="seek-notice-foot"><span id="seek-notice-length">0 / 500</span><button class="primary seek-mini" type="button" id="seek-notice-save">发布公告</button></div></div>
+            <div class="seek-card"><h3>公告历史</h3><div id="seek-notice-history" class="seek-notice-list"></div></div>
+          </div>
+        </div>
+        <div class="seek-panel" id="seek-panel-settings" hidden>
+          <div class="seek-settings-grid">
+            <div class="seek-card"><h3>MoviePilot 对接</h3><label>MoviePilot 地址<input id="seek-mp-base" placeholder="http://host.docker.internal:13000"></label><label>API Token<input id="seek-mp-token" type="password" placeholder="留空不修改已有 Token" autocomplete="new-password"></label><small id="seek-mp-hint">读取中…</small><div class="seek-card-actions"><button class="primary seek-mini" type="button" id="seek-mp-save">保存配置</button><button class="ghost seek-mini" type="button" id="seek-mp-test">测试连接</button></div></div>
+            <div class="seek-card"><h3>Emby 库对接</h3><label>Emby 地址<input id="seek-emby-base" placeholder="http://host.docker.internal:8096"></label><label>API Key<input id="seek-emby-key" type="password" placeholder="留空不修改已有 Key" autocomplete="new-password"></label><small id="seek-emby-hint">读取中…</small><div class="seek-card-actions"><button class="primary seek-mini" type="button" id="seek-emby-save">保存配置</button><button class="ghost seek-mini" type="button" id="seek-emby-test">测试连接</button></div></div>
+            <div class="seek-card seek-card-wide"><h3>Telegram Bot 通知</h3><label>Bot Token<input id="seek-tg-token" type="password" placeholder="留空不修改已有 Token" autocomplete="new-password"></label><label>通知 Chat ID<input id="seek-tg-chats" placeholder="多个 Chat ID 用逗号分隔"></label><div class="seek-checks"><label><input id="seek-tg-notify" type="checkbox"> 开启求片通知</label><label><input id="seek-tg-poll" type="checkbox"> 开启 Bot 交互</label></div><small id="seek-tg-hint">读取中…</small><div class="seek-card-actions"><button class="primary seek-mini" type="button" id="seek-tg-save">保存配置</button><button class="ghost seek-mini" type="button" id="seek-tg-test">发送测试通知</button></div></div>
+          </div>
+        </div>
+      </section>
+      </div>
+      <div class="admin-page" id="admin-page-brand" hidden>
+        <section class="brand-section">
+          <div><div class="kicker">BRAND IDENTITY</div><h2>项目名称与图标</h2><p class="section-copy">修改用户端侧栏显示的项目名称、副标题和图标；图片支持 PNG / JPEG / WebP，建议正方形。</p></div>
+          <div class="brand-form">
+            <label>项目名称<input id="brand-name-input" maxlength="60" placeholder="EMBY LIVE" autocomplete="off"></label>
+            <label>副标题<input id="brand-subtitle-input" maxlength="80" placeholder="CONTROL ROOM" autocomplete="off"></label>
+            <div class="brand-logo-row">
+              <div class="brand-logo-preview" id="brand-logo-preview">E</div>
+              <div class="brand-logo-ctl">
+                <input id="brand-logo-file" type="file" accept="image/png,image/jpeg,image/webp">
+                <small id="brand-logo-hint">PNG / JPEG / WebP，最大 1.5MB；上传后自动压缩到 256px 内。</small>
+                <div class="brand-actions"><button class="primary" id="brand-save" type="button">保存品牌设置</button><button class="ghost" id="brand-remove-logo" type="button">移除图片</button></div>
+              </div>
+            </div>
+            <div class="error" id="brand-error" hidden></div><div class="success" id="brand-success" hidden></div>
+          </div>
+        </section>
+      </div>
+      <div class="admin-page" id="admin-page-security" hidden>
+        <section class="entry-section">
+        <div><div class="kicker">ADMIN ENTRY PATH</div><h2>管理员入口路径</h2><p class="section-copy">把 /admin 改成自定义路径，减少被扫描猜中。路径只是隐藏入口，真正的保护仍是管理员密码。</p></div>
+        <div class="entry-form"><span class="entry-prefix">/</span><input id="admin-path" type="text" maxlength="48" autocomplete="off" spellcheck="false" placeholder="ops-xxxxxxxxxx"><button type="button" class="ghost" id="random-path">随机生成</button><button type="button" class="primary" id="save-path">保存并跳转</button></div>
+        <div class="key-state" id="current-path">当前入口：/admin</div>
+        <div class="error" id="path-error" hidden></div><div class="success" id="path-success" hidden></div>
+      </section>
+        <section class="password-section">
+        <div><div class="kicker">ACCOUNT SECURITY</div><h2>更换管理员密码</h2></div>
+        <form id="password-form">
+          <label>当前密码<input id="password-old" type="password" required autocomplete="current-password"></label>
+          <label>新密码<input id="password-new" type="password" required minlength="14" autocomplete="new-password"></label>
+          <div class="error" id="password-error" hidden></div><div class="success" id="password-success" hidden></div>
+          <button class="ghost" type="submit">更新密码</button>
+        </form>
+      </section>
+      </div>
+
+    </section>
+    <footer>EMBY LIVE · READ-ONLY FOR USERS · ADMIN CONFIG IS SERVER-SIDE</footer>
+  </main>
+  <script src="./admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "鲨鱼求片站管理后台",
+  "short_name": "求片管理",
+  "description": "鲨鱼求片站运营管理控制台",
+  "start_url": "/seek/admin",
+  "scope": "/seek/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f6f9",
+  "theme_color": "#111c2d",
+  "lang": "zh-CN",
+  "icons": [
+    {"src":"/seek/admin-icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},
+    {"src":"/seek/admin-icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}

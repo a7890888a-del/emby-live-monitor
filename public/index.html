@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN" data-skin="mecha">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080b12">
+  <title>Emby Live // 在线观看监控</title>
+  <link rel="stylesheet" href="./app.css?v=20261218-newest1">
+  <link rel="stylesheet" href="./skins.css?v=20261218-newest1">
+</head>
+<body>
+  <button class="sidebar-backdrop" id="sidebar-backdrop" type="button" aria-label="关闭导航" hidden></button>
+  <section class="login-wall" id="user-login">
+    <div class="login-card">
+      <div class="login-brand"><div class="login-mark" id="login-brand-mark">E</div><div><strong id="login-brand-name">EMBY LIVE</strong><small id="login-brand-subtitle">CONTROL ROOM</small></div></div>
+      <div class="login-kicker"><span class="live-pip"></span> EMBY MEMBER ACCESS</div>
+      <h2>登录观看控制台</h2>
+      <p>使用 Emby 用户名和密码登录，账号会通过 Emby API 验证并获取用户信息。</p>
+      <form id="user-login-form">
+        <label>Emby 用户名<input id="login-username" type="text" autocomplete="username" maxlength="100" placeholder="输入 Emby 用户名" required></label>
+        <label>Emby 密码<input id="login-password" type="password" autocomplete="current-password" placeholder="输入 Emby 密码" required></label>
+        <div class="form-error" id="login-error" hidden></div>
+        <button class="primary-button login-submit" id="login-submit" type="submit">登录控制台 <span>→</span></button>
+      </form>
+      <div class="login-foot">密码仅用于向 Emby 验证，不会保存在浏览器。</div>
+    </div>
+  </section>
+
+  <div class="app-shell" id="app-shell" hidden>
+    <aside class="sidebar" id="sidebar" aria-label="主导航">
+      <div class="brand">
+        <div class="brand-mark" id="brand-mark">E</div>
+        <div>
+          <strong id="brand-name">EMBY<span>LIVE</span></strong>
+          <small id="brand-subtitle">CONTROL ROOM</small>
+        </div>
+        <button class="sidebar-close" id="close-sidebar" type="button" aria-label="关闭导航">×</button>
+      </div>
+      <div class="side-label">MONITOR</div>
+      <nav class="nav-list" aria-label="主导航">
+        <button class="nav-item active" data-view="live"><span class="nav-icon">◉</span><span>在线观看</span><em id="nav-count">4</em></button>
+        <button class="nav-item" data-view="users"><span class="nav-icon">◌</span><span>用户与设备</span></button>
+        <button class="nav-item" data-view="library"><span class="nav-icon">▦</span><span>电影与剧集</span></button>
+        <button class="nav-item" data-view="insights"><span class="nav-icon">⌁</span><span>播放洞察</span></button>
+        <button class="nav-item" data-view="architecture"><span class="nav-icon">◇</span><span>系统构图</span></button>
+        <button class="nav-item" data-view="seek"><span class="nav-icon">⌕</span><span>求片站</span></button>
+      </nav>
+      <div class="side-bottom">
+        <div class="connection-card" id="connection-card">
+          <span class="status-dot"></span>
+          <div><small>DATA LINK</small><strong id="connection-label">连接状态</strong></div>
+          <span class="readonly-badge" id="readonly-badge">VIEW ONLY</span>
+        </div>
+        <div class="side-footer"><span>v0.1 / GPT COMPOSED</span><span class="pulse-mark">▰</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" type="button" aria-label="打开导航" aria-controls="sidebar" aria-expanded="false">☰</button>
+        <div class="crumb"><span>MONITOR</span><b>/</b><strong id="view-title">LIVE NOW</strong></div>
+        <div class="top-actions">
+          <div class="user-chip" id="user-chip" hidden><span class="user-avatar" id="user-avatar">U</span><span class="user-name" id="user-name"></span><button class="user-logout" id="user-logout" type="button">退出</button></div>
+          <div class="last-sync"><span class="mini-dot"></span><span id="last-sync">刚刚同步</span></div>
+          <button class="refresh-chip" id="refresh-now"><span>↻</span><span>刷新</span><kbd>R</kbd></button>
+        </div>
+      </header>
+
+      <section class="content-wrap">
+        <section class="view-page" id="live-page" data-page="live">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow"><span class="live-pip"></span> LIVE OBSERVABILITY / 01</div>
+            <h1>谁正在看，<i>现在。</i></h1>
+            <p class="heading-copy">把 Emby 的播放会话变成一张有呼吸的实时控制台。</p>
+          </div>
+          <div class="heading-actions">
+            <div class="select-wrap"><span>服务器轮询</span><strong id="poll-interval">5 SEC</strong></div>
+            <button class="primary-button" id="open-architecture"><span>⌘</span> 查看构图</button>
+          </div>
+        </div>
+
+        <section class="hero-banner" id="hero-banner" aria-label="动态封面皮肤">
+          <img class="hero-cover" id="hero-cover" src="./skins/mecha.webp" alt="紫电机甲参考视频主视觉">
+          <img class="pikachu-zap" id="pikachu-zap" src="./skins/pikachu/zap.webp" alt="" aria-hidden="true" decoding="async">
+          <div class="hero-veil"></div><div class="hero-atmosphere"></div><div class="hero-sweep"></div><div class="hero-particles"></div>
+          <div class="hero-copy">
+            <div class="hero-kicker"><span class="hero-live-dot"></span> EMBY LIVE <i>/</i> CONTROL DECK <b>● IN SYNC</b></div>
+            <h2>让每一场播放<br><em>都有自己的主场。</em></h2>
+            <p id="hero-tagline">REAL-TIME MEDIA FLOW · ORIGINAL MOTION COVER</p>
+            <div class="hero-specs"><span><strong id="hero-stream-count">04</strong> STREAMS</span><i></i><span><strong id="hero-viewer-count">04</strong> VIEWERS</span><i></i><span>READ-ONLY <b>●</b></span></div>
+          </div>
+          <div class="skin-switcher" role="group" aria-label="切换动态封面皮肤">
+            <button class="skin-option active" data-skin="mecha" aria-pressed="true"><i></i><span>紫电机甲</span></button>
+            <button class="skin-option" data-skin="frost" aria-pressed="false"><i></i><span>极光霜刃</span></button>
+            <button class="skin-option" data-skin="solar" aria-pressed="false"><i></i><span>日蚀远征</span></button>
+            <button class="skin-option" data-skin="neon" aria-pressed="false"><i></i><span>霓虹都市</span></button>
+            <button class="skin-option" data-skin="pikachu" aria-pressed="false"><i></i><span>皮卡丘</span></button>
+          </div>
+          <div class="hero-stamp"><span>SEASON 01</span><b>LIVE<br>FRAME</b><i></i></div>
+          <div class="hero-ribbon"><i></i> COVER ART / CSS MOTION</div>
+        </section>
+
+        <div class="stat-grid" id="stat-grid">
+          <article class="stat-card accent-cyan">
+            <div class="stat-top"><span>ACTIVE STREAMS</span><span class="stat-icon">↗</span></div>
+            <div class="stat-value" id="stat-streams">04</div>
+            <div class="stat-meta"><span class="trend" id="trend-streams">LIVE</span><span id="compare-streams">current sessions</span><div class="sparkline" id="spark-streams"></div></div>
+          </article>
+          <article class="stat-card accent-violet">
+            <div class="stat-top"><span>VIEWERS ONLINE</span><span class="stat-icon">◉</span></div>
+            <div class="stat-value" id="stat-viewers">04</div>
+            <div class="stat-meta"><span class="trend" id="trend-viewers">UNIQUE</span><span id="compare-viewers">active viewers</span><div class="sparkline violet" id="spark-viewers"></div></div>
+          </article>
+          <article class="stat-card accent-amber">
+            <div class="stat-top"><span>TRANSCODING</span><span class="stat-icon">▤</span></div>
+            <div class="stat-value" id="stat-transcoding">01</div>
+            <div class="stat-meta"><span class="trend neutral" id="trend-transcoding">NOW</span><span id="compare-transcoding">transcoding sessions</span><div class="sparkline amber" id="spark-transcoding"></div></div>
+          </article>
+          <article class="stat-card accent-green">
+            <div class="stat-top"><span>TRANSCODE BITRATE</span><span class="stat-icon">⇢</span></div>
+            <div class="stat-value"><span id="stat-bandwidth">0.0</span><small> Mbps</small></div>
+            <div class="stat-meta"><span class="trend" id="trend-bandwidth">LIVE</span><span id="compare-bandwidth">active transcodes</span><div class="sparkline green" id="spark-bandwidth"></div></div>
+          </article>
+        </div>
+
+        <div class="dashboard-grid" id="live-view">
+          <section class="panel sessions-panel">
+            <div class="panel-heading">
+              <div><span class="section-kicker">NOW PLAYING</span><h2>实时播放会话 <b id="session-count">04</b></h2></div>
+              <div class="panel-tools"><div class="live-legend"><i></i> LIVE</div><button class="ghost-button" id="sort-sessions">按进度 ↕</button></div>
+            </div>
+            <div class="session-list" id="session-list"></div>
+            <div class="empty-state" id="empty-state" hidden><div>∅</div><strong id="empty-title">当前无人正在播放</strong><span id="empty-detail">正在等待服务器状态。</span></div>
+          </section>
+
+          <aside class="panel activity-panel">
+            <div class="panel-heading compact"><div><span class="section-kicker">SIGNAL FEED</span><h2>活动脉冲</h2></div><button class="more-button" id="clear-feed">···</button></div>
+            <div class="activity-feed" id="activity-feed"></div>
+            <div class="feed-footer"><span class="feed-line"></span><span>自动保留最近 8 条</span></div>
+          </aside>
+        </div>
+        </section>
+
+        <section class="view-page library-page" id="library-page" data-page="library" hidden>
+          <div class="page-heading module-heading"><div><div class="eyebrow"><span class="live-pip"></span> EMBY LIBRARY / 03</div><h1>片库有多少，<i>一眼看清。</i></h1><p class="heading-copy">Emby 媒体库中的电影、剧集与合计，随管理员服务的统计快照更新。</p></div><div class="heading-actions"><span class="select-wrap"><span>统计方式</span><strong>电影 + 剧集</strong></span></div></div>
+          <div class="library-kpis">
+            <article class="panel library-kpi movie"><div class="lib-top"><span>MOVIES</span><i>▣</i></div><strong id="library-movies">—</strong><h3>电影</h3><small>Emby MovieCount</small></article>
+            <article class="panel library-kpi series"><div class="lib-top"><span>SERIES</span><i>▤</i></div><strong id="library-series">—</strong><h3>剧集</h3><small>Emby SeriesCount</small></article>
+            <article class="panel library-kpi total"><div class="lib-top"><span>TOTAL</span><i>∑</i></div><strong id="library-total">—</strong><h3>总数</h3><small>电影 + 剧集，不含单集</small></article>
+          </div>
+          <div class="library-detail-grid">
+            <section class="panel library-share-panel">
+              <div class="panel-heading compact"><div><span class="section-kicker">COLLECTION MIX</span><h2>片库构成</h2></div><span class="device-total" id="library-updated">尚未同步</span></div>
+              <div class="library-share"><div class="library-share-track"><i class="movie" id="library-movie-bar"></i><i class="series" id="library-series-bar"></i></div><div class="library-share-legend"><span><i class="dot movie"></i>电影 <b id="library-movie-pct">—</b></span><span><i class="dot series"></i>剧集 <b id="library-series-pct">—</b></span></div></div>
+              <p class="library-note" id="library-status">等待管理员配置 Emby。</p>
+            </section>
+            <section class="panel library-episodes-panel">
+              <div class="panel-heading compact"><div><span class="section-kicker">EPISODE DEPTH</span><h2>单集数量</h2></div></div>
+              <div class="episode-total"><strong id="library-episodes">—</strong><span>EPISODES</span></div>
+              <p class="library-note">Emby 返回的剧集单集总数，仅作补充；上方“总数”按电影 + 剧集计算。</p>
+            </section>
+          </div>
+        </section>
+
+        <section class="view-page" id="insights-page" data-page="insights" hidden>
+          <div class="page-heading module-heading"><div><div class="eyebrow"><span class="live-pip"></span> PLAYBACK INSIGHTS / 03</div><h1>播放情况，<i>看趋势。</i></h1><p class="heading-copy">本次打开期间的观看人数快照、会话状态与活动事件。</p></div><div class="heading-actions"><span class="select-wrap"><span>统计范围</span><strong>本次会话</strong></span></div></div>
+          <div class="insight-kpis">
+            <article class="panel insight-kpi"><span>SESSION EVENTS</span><strong id="insight-event-count">00</strong><small>已记录事件</small></article>
+            <article class="panel insight-kpi"><span>PAUSED NOW</span><strong id="insight-paused-count">00</strong><small>暂停会话</small></article>
+            <article class="panel insight-kpi"><span>TRANSCODING</span><strong id="insight-transcode-count">00</strong><small>转码会话</small></article>
+            <article class="panel insight-kpi"><span>TRANSCODE RATE</span><strong><b id="insight-bitrate">0.0</b><small> Mbps</small></strong><small>当前转码码率</small></article>
+          </div>
+          <div class="insight-content-grid">
+            <section class="panel chart-panel">
+              <div class="panel-heading compact"><div><span class="section-kicker">AUDIENCE RHYTHM / LOCAL SNAPSHOTS</span><h2>观看人数趋势</h2></div><div class="chart-total"><strong id="peak-value">00</strong><span>peak viewers</span></div></div>
+              <div class="chart-wrap"><div class="chart-y"><span id="chart-y-top">10</span><span id="chart-y-mid">5</span><span>0</span></div><svg id="insight-chart" viewBox="0 0 760 180" preserveAspectRatio="none" aria-label="观看人数趋势"></svg><div class="chart-x"><span>OLDER</span><span>−75%</span><span>−50%</span><span>−25%</span><span>LATEST</span></div></div>
+              <p class="chart-note">只采集本页面打开后的在线人数；此页刷新后重新开始，不伪造历史数据。</p>
+            </section>
+            <aside class="panel activity-panel insight-activity-panel"><div class="panel-heading compact"><div><span class="section-kicker">SIGNAL FEED</span><h2>播放事件时间线</h2></div></div><div class="activity-feed" id="insight-feed"></div><div class="feed-footer"><span class="feed-line"></span><span>最近 8 条会话事件</span></div></aside>
+          </div>
+        </section>
+
+        <section class="view-page" id="users-page" data-page="users" hidden>
+          <div class="page-heading module-heading"><div><div class="eyebrow"><span class="live-pip"></span> USERS & DEVICES / 02</div><h1>谁在线，<i>在哪看。</i></h1><p class="heading-copy">按用户汇总当前播放，再逐台列出在线客户端。</p></div></div>
+          <section class="users-view" id="users-view">
+            <div class="panel user-summary"><div><span class="section-kicker">UNIQUE VIEWERS</span><h2>用户与设备</h2><p>一个用户可同时拥有多台活动设备。</p></div><div class="user-summary-stat"><strong id="unique-users">00</strong><span>online users</span></div></div>
+          <div class="user-filters">
+            <label class="user-search"><span>筛选用户</span><input id="user-search" type="search" placeholder="输入用户名、设备或客户端" autocomplete="off"></label>
+            <label class="user-device-filter"><span>设备类型</span><select id="user-device-filter"><option value="all">全部类型</option><option value="tv">TV / 电视</option><option value="mobile">手机 / 平板</option><option value="web">网页 / 其他</option></select></label>
+            <button class="ghost-button" id="reset-user-filter" type="button">清除筛选</button>
+            <span class="user-filter-count" id="user-filter-count">显示全部设备</span>
+          </div>
+          <div class="user-grid" id="user-grid"></div>
+          <section class="panel user-devices-panel"><div class="panel-heading compact"><div><span class="section-kicker">ACTIVE CLIENT SESSIONS</span><h2>在线设备明细 <b id="device-session-count">00</b></h2></div><span class="device-total">USER · CLIENT · PLAYBACK</span></div><div class="device-session-list" id="device-session-list"></div><div class="empty-state device-empty" id="device-empty" hidden><div>⌁</div><strong>暂无在线设备</strong><span id="device-empty-detail">服务器出现活动会话后会列在这里。</span></div></section>
+            <section class="panel device-panel user-device-mix"><div class="panel-heading compact"><div><span class="section-kicker">CLIENT MIX</span><h2>终端类型分布</h2></div><span class="device-total" id="device-total">0 devices</span></div><div class="device-bars" id="device-bars"></div><div class="device-foot"><span><i class="legend-dot tv"></i>TV</span><span><i class="legend-dot mobile"></i>Mobile</span><span><i class="legend-dot web"></i>Web</span></div></section>
+          </section>
+        </section>
+
+        <section class="view-page" id="architecture-page" data-page="architecture" hidden>
+        <section class="architecture-view" id="architecture-view">
+          <div class="arch-intro"><div><span class="section-kicker">GPT COMPOSED / SYSTEM MAP</span><h2>一条播放链，四个观察面</h2><p>只读数据从 Emby 流到看板，凭据留在服务器，用户端拿不到 API Key。</p></div><div class="arch-badge">READ<br>ONLY<br><span>SAFE</span></div></div>
+          <div class="arch-summary-grid">
+            <article class="panel arch-stat"><span>PUBLIC VIEW</span><strong>只读</strong><small>无需用户填服务器或密钥</small></article>
+            <article class="panel arch-stat"><span>SERVER POLL</span><strong id="arch-poll">5 sec</strong><small>同一实例统一轮询 Emby</small></article>
+            <article class="panel arch-stat"><span>DATA FRESHNESS</span><strong id="arch-freshness">WAITING</strong><small id="arch-last-seen">尚未收到服务器快照</small></article>
+            <article class="panel arch-stat"><span>ACTIVE SESSIONS</span><strong id="arch-session-count">00</strong><small>本次快照中的活动会话</small></article>
+          </div>
+          <div class="arch-canvas">
+            <div class="arch-node browser-node"><span class="node-index">01</span><strong>浏览器控制台</strong><small>Dashboard / PWA</small><div class="node-pills"><i>实时卡片</i><i>趋势图</i></div></div>
+            <div class="arch-connector c1"><b>5s poll</b></div>
+            <div class="arch-node api-node"><span class="node-index">02</span><strong>监控服务层</strong><small>Normalizer / Cache</small><div class="node-pills"><i>脱敏</i><i>聚合</i></div></div>
+            <div class="arch-connector c2"><b>REST</b></div>
+            <div class="arch-node emby-node"><span class="node-index">03</span><strong>Emby Server</strong><small>/Sessions · /Users · /Items</small><div class="node-pills"><i>API Key</i><i>只读</i></div></div>
+            <div class="arch-connector c3"><b>media</b></div>
+            <div class="arch-node media-node"><span class="node-index">04</span><strong>媒体与图片</strong><small>Poster / Backdrop / Metadata</small><div class="node-pills"><i>缓存</i><i>按需取图</i></div></div>
+            <div class="arch-note note-a"><span>WHY</span><strong>统一数据模型</strong><p>把 Emby 不同客户端字段规整成 session，前端不再猜字段。</p></div>
+            <div class="arch-note note-b"><span>RULE</span><strong>监控不做控制</strong><p>默认只读；踢出、暂停、转码控制留到第二阶段。</p></div>
+          </div>
+          <div class="module-grid">
+            <article><span>MODULE A</span><strong>Live Sessions</strong><p>当前会话、播放进度、终端、带宽与转码状态。</p></article>
+            <article><span>MODULE B</span><strong>Signal Feed</strong><p>开始、暂停、结束、转码切换等事件时间线。</p></article>
+            <article><span>MODULE C</span><strong>Audience Rhythm</strong><p>记录本页轮询期间的观看人数快照；长周期历史由后端持久化后接入。</p></article>
+            <article><span>MODULE D</span><strong>Safe Gateway</strong><p>服务端保存密钥，浏览器只拿脱敏后的监控数据。</p></article>
+          </div>
+        </section>
+        </section>
+
+        <section class="view-page seek-page" id="seek-page" data-page="seek" hidden>
+          <div class="page-heading module-heading">
+            <div><div class="eyebrow"><span class="live-pip"></span> SEEK STATION / 06</div><h1>想看的，<i>丢过来。</i></h1><p class="heading-copy">TMDB 搜索找片、直接提交求片，后续交给 MoviePilot 订阅和管理员审核。</p></div>
+          </div>
+          <div class="seek-embed"><div id="seek-host" class="seek-host"></div></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="./app.js?v=20261218-newest1"></script>
+</body>
+</html>
