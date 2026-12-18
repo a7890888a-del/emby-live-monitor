@@ -80,7 +80,7 @@ node tests/modules_smoke.js
 python3 tests/backend_smoke.py
 ```
 
-- Telegram Bot `/bf`：实时读取 Emby `/Sessions`，回复当前正在播放的用户、设备/客户端、片名（剧集含季集）、进度、暂停与转码状态；无播放时回复“当前没有正在播放的会话”。已登记到 `/help` 与 Bot 命令菜单。
+- Telegram Bot `/bf`：优先读取主监控服务同一份脱敏实时快照（管理员服务 `/internal/snapshot`，5 秒轮询；与用户端控制台完全一致），读取失败时回退 Emby `/Sessions`；回复当前正在播放的用户、设备/客户端、片名（剧集含季集）、进度、暂停与转码状态；无播放时回复“当前没有正在播放的会话”。`/bf`（含 `/bf@bot`）和 `/help` 允许在群组中使用，`/list`、`/all`、`/approve`、`/reject` 仍只允许 `TG_CHAT_IDS` 中的会话。已登记到 `/help` 与 Bot 命令菜单。
 
 ## 权限审计（2026-12-18）
 

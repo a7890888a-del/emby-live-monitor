@@ -1111,24 +1111,52 @@ def _fmt_ticks(ticks):
     return f"{h}:{m:02d}" if h else f"{m}:{seconds % 60:02d}"
 
 
-def _tg_playing_text():
-    token = emby_token()
-    if not token:
-        return "⚠️ Emby 尚未配置或无法获取访问令牌，请先在后台对接设置检查 Emby。"
+def _portal_live_snapshot():
+    """Read the same sanitized live snapshot the user monitor displays."""
+    admin_url = os.getenv("ADMIN_INTERNAL_URL", "").rstrip("/")
+    key_file = os.getenv("INTERNAL_KEY_FILE", "")
+    if not admin_url or not key_file:
+        return None
     try:
-        r = requests.get(f"{EMBY_BASE.rstrip('/')}/Sessions", headers={"X-Emby-Token": token}, timeout=15)
+        token = open(key_file, encoding="ascii").read().strip()
+        if not token:
+            return None
+        r = requests.get(admin_url + "/internal/snapshot", headers={"X-Internal-Token": token}, timeout=10)
         if r.status_code != 200:
-            return f"⚠️ 读取 Emby 会话失败（HTTP {r.status_code}）。"
-        sessions = r.json()
-        if not isinstance(sessions, list):
-            return "⚠️ Emby 会话响应格式异常。"
-    except Exception as e:
-        log.warning("TG /bf Emby request failed: %s", type(e).__name__)
-        return "⚠️ 暂时连不上 Emby，请稍后重试。"
+            return None
+        snap = r.json()
+        return snap if isinstance(snap, dict) else None
+    except Exception:
+        return None
+
+def _tg_playing_text():
+    snap = _portal_live_snapshot()
+    stale = False
+    if snap is not None:
+        if not snap.get("configured"):
+            return "⚠️ 主监控尚未配置 Emby，请先在管理员后台配置 Emby 连接。"
+        sessions = snap.get("sessions") if isinstance(snap.get("sessions"), list) else []
+        stale = bool(snap.get("stale"))
+    else:
+        token = emby_token()
+        if not token:
+            return "⚠️ Emby 尚未配置或无法获取访问令牌，请先在后台对接设置检查 Emby。"
+        try:
+            r = requests.get(f"{EMBY_BASE.rstrip('/')}/Sessions", headers={"X-Emby-Token": token}, timeout=15)
+            if r.status_code != 200:
+                return f"⚠️ 读取 Emby 会话失败（HTTP {r.status_code}）。"
+            sessions = r.json()
+            if not isinstance(sessions, list):
+                return "⚠️ Emby 会话响应格式异常。"
+        except Exception as e:
+            log.warning("TG /bf Emby request failed: %s", type(e).__name__)
+            return "⚠️ 暂时连不上 Emby，请稍后重试。"
     active = [s for s in sessions if isinstance(s, dict) and s.get("NowPlayingItem")]
     if not active:
         return "📭 当前没有正在播放的会话。"
     lines = [f"🎬 当前正在播放（{len(active)} 个会话）"]
+    if stale:
+        lines.append("⚠️ 监控快照正在重试同步，以下为最近一次数据")
     for i, s in enumerate(active, 1):
         item = s.get("NowPlayingItem") or {}
         play = s.get("PlayState") or {}
@@ -1277,7 +1305,8 @@ def _tg_poll_loop():
                 msg=upd.get("message") or {}; chat=msg.get("chat") or {}; cid=str(chat.get("id", ""))
                 text=msg.get("text", "")
                 if not text.startswith("/"): continue
-                if _TG_ALLOWED and cid not in _TG_ALLOWED:
+                cmd_name = text.strip().split()[0].split("@",1)[0].lower()
+                if _TG_ALLOWED and cid not in _TG_ALLOWED and cmd_name not in ("/bf", "/help", "/start"):
                     log.warning("Ignored TG command from unauthorized chat")
                     continue
                 _tg_command(cid,text,(msg.get("from") or {}).get("username", ""))
