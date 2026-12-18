@@ -415,7 +415,7 @@
       window.__SEEK_ROOT__ = shadow; window.__SEEK_HOST__ = host; window.__SEEK_EMBED__ = true;
       if (!document.getElementById('seek-embedded-script')) {
         const script = document.createElement('script');
-        script.id = 'seek-embedded-script'; script.src = '/seek/app.js?v=20261218-pwa2';
+        script.id = 'seek-embedded-script'; script.src = '/seek/app.js?v=20261218-pwa3';
         script.onerror = () => { host.innerHTML = '<p class="seek-load-error">求片站脚本加载失败，请稍后重试或 <a href="/seek/" target="_blank" rel="noopener">新窗口打开</a>。</p>'; seekEmbedLoading = false; };
         document.body.appendChild(script);
       }
@@ -442,6 +442,7 @@
     if (shell) shell.hidden = true;
     if (wall) wall.hidden = false;
     if (chip) chip.hidden = true;
+    try { window.scrollTo(0, 0); } catch (_) {}
     const userInput = $('#login-username'); if (userInput) setTimeout(() => userInput.focus(), 60);
   }
   function showUserApp() {
@@ -449,6 +450,7 @@
     const wall = $('#user-login'), shell = $('#app-shell'), chip = $('#user-chip');
     if (wall) wall.hidden = true;
     if (shell) shell.hidden = false;
+    try { window.scrollTo(0, 0); } catch (_) {}
     if (chip && state.user) {
       chip.hidden = false;
       const name = state.user.name || 'Emby 用户';

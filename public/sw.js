@@ -1,5 +1,5 @@
 /* Emby Live Monitor PWA service worker: offline shell only, never caches APIs or admin/seek pages. */
-const VERSION = '20261218-pwa2';
+const VERSION = '20261218-pwa3';
 const CACHE = 'emby-live-shell-' + VERSION;
 const SHELL = [
   '/',

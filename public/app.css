@@ -22,6 +22,7 @@ html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--te
 body { overflow-x: hidden; }
 button, input, select { font: inherit; }
 button { color: inherit; cursor: pointer; }
+.app-shell[hidden] { display:none !important; }
 .app-shell { min-height: 100vh; display: flex; background: radial-gradient(circle at 78% -10%, rgba(59, 78, 125, .15), transparent 35%), var(--bg); }
 .sidebar { width: 246px; flex: 0 0 246px; border-right: 1px solid var(--line); padding: 27px 18px 18px; display: flex; flex-direction: column; position: relative; background: rgba(9, 13, 21, .82); }
 .brand { display: flex; align-items: center; gap: 12px; padding: 0 9px 41px; }
