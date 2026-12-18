@@ -1,8 +1,12 @@
+.git
 state
 .env
 bridge
+skins
+tests
 seek-panel/data
 seek-panel/.env
 **/__pycache__
 **/*.pyc
 *.zip
+*.log

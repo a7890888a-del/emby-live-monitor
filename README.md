@@ -96,3 +96,11 @@ python3 tests/backend_smoke.py
 - 用户页提供 `/manifest.webmanifest`（动态读取管理后台品牌名称）、`/sw.js`、`/icons/icon-192.png|icon-512.png|icon-maskable-512.png|apple-touch-icon.png`。
 - 浏览器通过 HTTPS 访问时会注册 Service Worker，缓存登录页、CSS/JS、皮肤和求片站静态外壳，支持离线打开外壳与添加到主屏幕；管理后台、`/seek/`、`/api/*` 与内部接口不经过缓存。
 - Chrome/Android 支持时顶部会显示「安装应用」按钮；iOS Safari 可通过分享菜单「添加到主屏幕」安装。
+
+## Docker 镜像
+
+- 公共镜像地址：`ghcr.io/a7890888a-del/emby-live-monitor:latest`（`admin` 和 `web` 两个服务共用同一个镜像，通过不同的启动命令运行）。
+- 镜像内已打包 admin/web 代码、管理后台页面、用户前端、PWA 资源和内嵌求片站；运行时只挂载 `./state:/data`、`./bridge:/bridge`、`./seek-panel/data:/app/data`。
+- 更新：在部署目录执行 `docker compose pull && docker compose up -d`，或 `IMAGE_TAG=latest docker compose up -d --pull always`。
+- 仓库根目录 `Dockerfile` 是镜像构建文件；`docker-compose.yml` 已配置 `image: ghcr.io/a7890888a-del/emby-live-monitor:latest`，也保留 `build: .` 方便本地构建。
+- 私有 GHCR 包需先 `docker login ghcr.io -u <GitHub用户名>`（PAT 需 `read:packages`）；登录后即可拉取。

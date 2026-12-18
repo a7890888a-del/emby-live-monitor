@@ -1,6 +1,7 @@
 services:
   admin:
-    image: python:3.12-alpine
+    image: ghcr.io/a7890888a-del/emby-live-monitor:${EMBY_LIVE_TAG:-latest}
+    build: .
     container_name: emby-live-admin
     network_mode: host
     user: "1000:1001"
@@ -20,16 +21,13 @@ services:
       INTERNAL_KEY_FILE: /bridge/internal.key
       POLL_SECONDS: "5"
     volumes:
-      - ./admin-static:/app/admin-static:ro
-      - ./admin_server.py:/app/admin_server.py:ro
       - ./state:/data
       - ./bridge:/bridge
     command: ["python3", "/app/admin_server.py"]
 
   web:
-    build:
-      context: .
-      dockerfile: Dockerfile.web
+    image: ghcr.io/a7890888a-del/emby-live-monitor:${EMBY_LIVE_TAG:-latest}
+    build: .
     container_name: emby-live-monitor-web
     network_mode: host
     user: "1000:1001"
@@ -74,10 +72,6 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
-      - ./public:/app/public:ro
-      - ./monitor_server.py:/app/monitor_server.py:ro
-      - ./seek-panel/app.py:/app/seek-panel/app.py:ro
-      - ./seek-panel/static:/app/seek-panel/static:ro
       - ./seek-panel/data:/app/data
       - ./bridge:/bridge:ro
     command: ["python", "/app/monitor_server.py"]
